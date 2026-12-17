@@ -34,7 +34,7 @@ em{font-style:italic}
 .side li{padding:7px 0;border-bottom:1px solid rgba(28,25,64,.08);font-size:14.5px}
 .side li:last-child{border-bottom:0}
 .side .fine{margin-top:18px}
-.side .sw li{display:flex;align-items:center;gap:10px}.side .sw i{width:18px;height:18px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(28,25,64,.1)}
+.side .legend li{display:flex;align-items:center;gap:10px}.side .legend i{width:18px;height:18px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(28,25,64,.1)}
 /* phone */
 .phone{width:390px;height:min(820px,calc(100vh - 80px));min-height:640px;border-radius:52px;background:var(--paper);overflow:hidden;position:relative;flex:none;display:flex;flex-direction:column;
  box-shadow:0 0 0 10px #15132E,0 0 0 11px #3A3566,0 40px 80px -20px rgba(28,25,64,.45),0 18px 30px -18px rgba(28,25,64,.4);margin:11px}
@@ -177,6 +177,8 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
 @keyframes bubup{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),-55vh)}100%{transform:translate(0,-120vh)}}
 @keyframes popb{0%{scale:1;opacity:.9}100%{scale:1.5;opacity:0}}
 .whero{height:356px}
+@media (min-width:1024px){.phone{position:sticky;top:36px}}
+@media (min-width:1024px) and (max-height:900px){.whero{height:300px}.wpeb{transform:scale(.8);margin-top:14px!important}.scr .h1{font-size:40px}}
 @media (max-height:720px){.whero{height:min(356px,44dvh)}.wpeb{transform:scale(.78);margin-top:18px!important}.scr .h1{font-size:clamp(34px,10vw,44px)}}
 @media (max-width:360px){.lead{font-size:15.5px}.seg button{font-size:13px}}
 .popmsg{position:absolute;left:24px;right:24px;bottom:104px;text-align:center;font:400 20px/1.3 'Serif',Georgia,serif;color:#F1EEFF;background:rgba(24,20,62,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 16px;opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none;z-index:2;text-wrap:balance}
@@ -302,10 +304,10 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
   <div class="eyebrow">Case study · Week 5 · Prototype</div>
   <h1>AskAhead. Walk in <em>ready.</em></h1>
   <p>A comfort companion that helps Indian women aged 30 to 60 walk into a gynae test prepared: why it's done, what happens, what to ask for, and someone by her side.</p>
-  <h2><i style="background:var(--act)"></i>Three taps to the answer</h2>
-  <ul><li>Continue with Google → pick the test → why → <b>what happens</b></li><li>Back on home, one button always says the next step</li><li>She picks how much to know: basics, steps or every detail</li></ul>
+  <h2><i style="background:var(--act)"></i>Zero confusion</h2>
+  <ul><li>Continue with Google → pick the test → why → <b>what happens</b>, in 3 taps</li><li>Home has 3 tabs: <b>Before</b>, <b>At the clinic</b>, <b>After</b>. It opens the right one from the test date</li><li>Every screen has one "Next" button. Back always goes Home</li><li>She picks how much to know: basics, steps or good to know</li></ul>
   <h2><i style="background:var(--mari)"></i>Every colour means something</h2>
-  <ul class="sw">
+  <ul class="legend">
    <li><i style="background:var(--act)"></i><span><b>Indigo</b> · your next action, only on buttons</span></li>
    <li><i style="background:var(--sky)"></i><span><b>Sky</b> · learning what happens</span></li>
    <li><i style="background:var(--teal)"></i><span><b>Teal</b> · your rights and safety</span></li>
@@ -314,7 +316,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
    <li><i style="background:var(--lav)"></i><span><b>Lavender</b> · Pebble, your guide</span></li>
    <li><i style="background:var(--night)"></i><span><b>Night indigo</b> · the room itself, big quiet moments</span></li></ul>
   <h2><i style="background:var(--teal)"></i>Core loop</h2>
-  <ul><li>Why it's done, what happens, a prepare list, my questions</li><li>"Say this" cards for the room, with Hindi and read-aloud</li><li>Bring someone along on WhatsApp, no app or login for them</li><li>Mark done, report day, history and a summary for the doctor</li><li>While you wait: breathing, bubbles and a 5-4-3-2-1 calm game</li><li>Screening plan by age, and plain meanings of report words</li></ul>
+  <ul><li>Why it's done, what happens, a prepare list, my questions</li><li>"Say this" cards for the room, with Hindi and read-aloud</li><li>Bring someone along on WhatsApp, no app or login for them</li><li>Mark done, report day, history and a summary for the doctor</li><li>At the clinic: a quick tap game, breathing and a 5-4-3-2-1 calm look-around</li><li>Screening plan by age, and plain meanings of report words</li></ul>
   <h2><i style="background:var(--blush)"></i>Made from references</h2>
   <ul><li>Glossy blob mascot and serif headlines from a mood onboarding concept</li><li>"Next up" card, pastel tiles and the mascot tip from a parenting app UI kit</li><li>Stick-limb mascot from a word-learning app; grain and line doodles from illustration pins</li><li>Pebble is a real 3D wool-felt figure on simple physics: it breathes, blinks, looks around, hops and lands with a squish, rocks on its base, and its leaf waves hi. It watches her finger and squishes when tapped</li><li>Our own touch: the background breathes at a calm pace (4 seconds in, 6 out) and leans toward her finger; a tap sends one soft pulse</li></ul>
   <p class="sm fine">Sign in with Google is real. Reminders are simulated; WhatsApp opens for real. Not medical advice.</p>
