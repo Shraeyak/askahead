@@ -415,6 +415,9 @@ const REAL='%VITE_SUPABASE_URL%'.startsWith('http');
 let S;const KEY='askahead-v1';
 function fresh(){return{scr:'welcome',test:null,depth:null,tab:'steps',date:'',time:'',checks:{},qs:['When will I get the report?'],buddy:null,saidSeen:false,why:false,what:false,history:REAL?[]:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}],sayI:0,lang:'en',report:'',ready:false}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+function tday(){return new Date().toLocaleDateString('en-CA')}
+function tidy(){if(!S)return;const t=tday();if(S.report&&S.report<t)S.report='';if(S.date&&!/^\d{4}-\d{2}-\d{2}$/.test(S.date))S.date='';(S.history||[]).forEach(h=>{if(h.r&&h.d&&h.r<h.d)h.r='';if(h.next&&h.d&&h.next<=h.d)h.next=''})}
+tidy();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.AUTH&&window.AUTH.push&&window.AUTH.push(S)}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app'),sb=document.getElementById('sb');
@@ -507,7 +510,7 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
   ${rowBtn('data-go="words"',I('file',22),'var(--sky)','Words in my report','What NILM, fibroid or BI-RADS usually mean')}
   ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','When your next check is due')}`;
  return`<div class="scr pad-nav">
- <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h<12?'Good morning,':h<17?'Good afternoon,':'Good evening,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div></div><div style="margin-bottom:-6px">${peb(74)}</div></div>
+ <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div></div><div style="margin-bottom:-6px">${peb(74)}</div></div>
  ${t?`<${S.date?'div':'button data-go="ready"'} class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
    <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</${S.date?'div':'button'}>
  <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
@@ -555,7 +558,7 @@ ready:()=>{const t=T[S.test];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).l
  <h2 class="h2">Your <em>list</em></h2>
  <div class="card" style="padding:16px 18px 6px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${t.name}</span><span class="sm">${ck} of ${t.prep.length}</span></div><div class="prog" style="margin:12px 0 4px"><i style="width:${ck/t.prep.length*100}%"></i></div>
  ${t.prep.map((p,i)=>`<button class="ck ${S.checks[S.test+i]?'done':''}" data-chk="${i}"><span class="bx">${S.checks[S.test+i]?I('check',16,'stroke-width:2.4'):''}</span><span>${p}</span></button>`).join('')}</div>
- <div class="card" style="padding:16px 18px"><label class="f" for="dt">When is the test?</label><div class="row" style="gap:8px"><input type="date" id="dt" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
+ <div class="card" style="padding:16px 18px"><label class="f" for="dt">When is the test?</label><div class="row" style="gap:8px"><input type="date" id="dt" min="${S.test&&S.date&&S.date<tday()?S.date:tday()}" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
   <div class="row sm" style="margin-top:12px;gap:8px">${I('bell',18,'color:var(--act)')}<span class="grow">Reminders the evening before and 2 hours before</span><b style="color:var(--teal);font-weight:600">On</b></div></div>
  ${nextBar('ready')}</div>`},
 qs:()=>`<div class="scr pad-nav">
@@ -619,7 +622,7 @@ after:()=>`<div class="scr grain" style="padding:0;gap:0">
  <div style="padding:20px;display:flex;flex-direction:column;gap:14px;flex:1">
  <h2 class="h1" style="text-align:center">Done. <em>Well done,</em> Riya.</h2>
  <div class="row" style="align-items:flex-start;gap:12px">${I('info',22,'color:var(--act);margin-top:1px')}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">One more step.</b> The test is complete only when your doctor sees the report.</div></div>
- <div class="card" style="padding:16px 18px"><label class="f" for="rp">When will you get the report?</label><input type="date" id="rp" value="${esc(S.report)}"><div class="sm" style="margin-top:8px">I'll remind you that day${S.buddy?`, and you can update ${esc(S.buddy.name)} in one tap`:''}.</div></div>
+ <div class="card" style="padding:16px 18px"><label class="f" for="rp">When will you get the report?</label><input type="date" id="rp" min="${tday()}" value="${esc(S.report)}"><div class="sm" style="margin-top:8px">I'll remind you that day${S.buddy?`, and you can update ${esc(S.buddy.name)} in one tap`:''}.</div></div>
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--lilac)','Something feels different?','Bleeding, pain or fever')}
  <div class="grow"></div><button class="cta" data-finish="1">Save to my tests <span class="arr">${I('check',22)}</span></button></div></div>`,
 report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const Q=['Is my result normal?','Do I need any other test?','What should I do next?','When is my next '+t.name.toLowerCase()+'?'];return`<div class="scr">
@@ -631,7 +634,7 @@ report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const
  <form id="rf" style="display:flex;flex-direction:column;gap:12px">
  <div class="card" style="padding:16px 18px"><label class="f" for="rn">What did the doctor say? In your words</label><input type="text" id="rn" value="${esc(h.note||'')}" placeholder="e.g. All normal, repeat in 5 years"></div>
  <div class="card" style="padding:16px 18px"><div class="f">When is the next one due?</div><div class="row" style="flex-wrap:wrap;gap:6px">${[['1 year',1],['3 years',3],['5 years',5]].map(([l,y])=>`<button type="button" class="pill ${S.rY===y?'on':''}" data-ry="${y}">${l}</button>`).join('')}<button type="button" class="pill ${S.rY===0?'on':''}" data-ry="0">Doctor will tell me</button></div>
- <input type="date" id="rnext" value="${esc(h.next||'')}" style="margin-top:10px"></div>
+ <input type="date" id="rnext" min="${tday()}" value="${esc(h.next||'')}" style="margin-top:10px"></div>
  <button class="cta">Save <span class="arr">${I('check',22)}</span></button></form>
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--butter)','Something feels different?','Bleeding, pain or fever')}</div>`},
 plan:()=>{const A=S.age;return`<div class="scr">
@@ -803,15 +806,15 @@ app.addEventListener('pointerdown',e=>{const c=e.target.closest('.peb3d');if(c&&
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='qf'){const v=document.getElementById('qin').value.trim();if(v){S.qs.push(v);render();toast('Question added')}}
  else if(f.dataset.eform){const v=f.querySelector('input').value.trim();if(v)S.qs[+f.dataset.eform]=v;render()}
- else if(f.id==='rf'){const h=S.history[S.rIdx];h.note=document.getElementById('rn').value.trim();h.next=document.getElementById('rnext').value;S.rY=undefined;go('hist');toast(h.next?"Saved. I'll remind you before "+fmt(h.next):'Saved')}
+ else if(f.id==='rf'){const h=S.history[S.rIdx];h.note=document.getElementById('rn').value.trim();h.next=document.getElementById('rnext').value;if(h.next&&h.next<=tday()){h.next='';document.getElementById('rnext').value='';return toast('Next one should be a future date')}S.rY=undefined;go('hist');toast(h.next?"Saved. I'll remind you before "+fmt(h.next):'Saved')}
 
 });
 app.addEventListener('input',e=>{const id=e.target.id;if(id==='wq'){S.wqv=e.target.value;const q=S.wqv.toLowerCase().trim();let n=0;app.querySelectorAll('.wd').forEach(x=>{const on=!q||x.dataset.k.includes(q);x.style.display=on?'':'none';if(on)n++});const z=document.getElementById('wnone');if(z)z.style.display=n?'none':'';save();return}if(id==='bn'&&S.bd){S.bd.name=e.target.value;if(!S.bd.edited){S.bd.msg=bmsg();const ta=document.getElementById('bmsg');if(ta)ta.value=S.bd.msg}save()}if(id==='bmsg'&&S.bd){S.bd.msg=e.target.value;S.bd.edited=true;save()}if(id==='bnum')BNUM=e.target.value});
-app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){S.date=e.target.value;save()}if(id==='tm'){S.time=e.target.value;save()}if(id==='rp'){S.report=e.target.value;save()}});
+app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){const v=e.target.value;if(v&&v<tday()&&v!==S.date){e.target.value=S.date||'';return toast('Pick today or a later date')}S.date=v;S.ph=null;save()}if(id==='tm'){S.time=e.target.value;save()}if(id==='rp'){const v=e.target.value;if(v&&v<tday()){e.target.value=S.report||'';return toast('Pick today or a later date')}S.report=v;save()}});
 if(!V[S.scr])S.scr='welcome';
 if(!S.user&&S.scr!=='welcome')S.scr='welcome';
 render(true);
-window.APP={signedIn(name,remote,uid){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
+window.APP={signedIn(name,remote,uid){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;tidy();S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
  signedOut(){if(REAL){try{localStorage.removeItem(KEY)}catch(e){}if(S.user){S=fresh();go('welcome')}}}};
 window.addEventListener('p3-ready',()=>{if(S.scr==='pop')startPop()});
 }</script>
