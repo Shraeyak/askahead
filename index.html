@@ -555,7 +555,7 @@ ready:()=>{const t=T[S.test];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).l
  <h2 class="h2">Your <em>list</em></h2>
  <div class="card" style="padding:16px 18px 6px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${t.name}</span><span class="sm">${ck} of ${t.prep.length}</span></div><div class="prog" style="margin:12px 0 4px"><i style="width:${ck/t.prep.length*100}%"></i></div>
  ${t.prep.map((p,i)=>`<button class="ck ${S.checks[S.test+i]?'done':''}" data-chk="${i}"><span class="bx">${S.checks[S.test+i]?I('check',16,'stroke-width:2.4'):''}</span><span>${p}</span></button>`).join('')}</div>
- <div class="card" style="padding:16px 18px"><label class="f" for="dt">When is the test?</label><div class="row" style="gap:8px"><input type="date" id="dt" value="${S.date}"><input type="time" id="tm" value="${S.time}" style="max-width:118px"></div>
+ <div class="card" style="padding:16px 18px"><label class="f" for="dt">When is the test?</label><div class="row" style="gap:8px"><input type="date" id="dt" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
   <div class="row sm" style="margin-top:12px;gap:8px">${I('bell',18,'color:var(--act)')}<span class="grow">Reminders the evening before and 2 hours before</span><b style="color:var(--teal);font-weight:600">On</b></div></div>
  ${nextBar('ready')}</div>`},
 qs:()=>`<div class="scr pad-nav">
@@ -619,7 +619,7 @@ after:()=>`<div class="scr grain" style="padding:0;gap:0">
  <div style="padding:20px;display:flex;flex-direction:column;gap:14px;flex:1">
  <h2 class="h1" style="text-align:center">Done. <em>Well done,</em> Riya.</h2>
  <div class="row" style="align-items:flex-start;gap:12px">${I('info',22,'color:var(--act);margin-top:1px')}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">One more step.</b> The test is complete only when your doctor sees the report.</div></div>
- <div class="card" style="padding:16px 18px"><label class="f" for="rp">When will you get the report?</label><input type="date" id="rp" value="${S.report}"><div class="sm" style="margin-top:8px">I'll remind you that day${S.buddy?`, and you can update ${esc(S.buddy.name)} in one tap`:''}.</div></div>
+ <div class="card" style="padding:16px 18px"><label class="f" for="rp">When will you get the report?</label><input type="date" id="rp" value="${esc(S.report)}"><div class="sm" style="margin-top:8px">I'll remind you that day${S.buddy?`, and you can update ${esc(S.buddy.name)} in one tap`:''}.</div></div>
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--lilac)','Something feels different?','Bleeding, pain or fever')}
  <div class="grow"></div><button class="cta" data-finish="1">Save to my tests <span class="arr">${I('check',22)}</span></button></div></div>`,
 report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const Q=['Is my result normal?','Do I need any other test?','What should I do next?','When is my next '+t.name.toLowerCase()+'?'];return`<div class="scr">
@@ -631,7 +631,7 @@ report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const
  <form id="rf" style="display:flex;flex-direction:column;gap:12px">
  <div class="card" style="padding:16px 18px"><label class="f" for="rn">What did the doctor say? In your words</label><input type="text" id="rn" value="${esc(h.note||'')}" placeholder="e.g. All normal, repeat in 5 years"></div>
  <div class="card" style="padding:16px 18px"><div class="f">When is the next one due?</div><div class="row" style="flex-wrap:wrap;gap:6px">${[['1 year',1],['3 years',3],['5 years',5]].map(([l,y])=>`<button type="button" class="pill ${S.rY===y?'on':''}" data-ry="${y}">${l}</button>`).join('')}<button type="button" class="pill ${S.rY===0?'on':''}" data-ry="0">Doctor will tell me</button></div>
- <input type="date" id="rnext" value="${h.next||''}" style="margin-top:10px"></div>
+ <input type="date" id="rnext" value="${esc(h.next||'')}" style="margin-top:10px"></div>
  <button class="cta">Save <span class="arr">${I('check',22)}</span></button></form>
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--butter)','Something feels different?','Bleeding, pain or fever')}</div>`},
 plan:()=>{const A=S.age;return`<div class="scr">
@@ -811,8 +811,8 @@ app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){S.date=e.ta
 if(!V[S.scr])S.scr='welcome';
 if(!S.user&&S.scr!=='welcome')S.scr='welcome';
 render(true);
-window.APP={signedIn(name,remote){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'){S=Object.assign(fresh(),{scr:'choose'})}S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
- signedOut(){if(S.user&&REAL){S=fresh();render(true)}}};
+window.APP={signedIn(name,remote,uid){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
+ signedOut(){if(REAL){try{localStorage.removeItem(KEY)}catch(e){}if(S.user){S=fresh();go('welcome')}}}};
 window.addEventListener('p3-ready',()=>{if(S.scr==='pop')startPop()});
 }</script>
 </body></html>

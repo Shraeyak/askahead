@@ -23,3 +23,7 @@ create policy "delete own state" on public.app_state for delete to authenticated
 
 -- The anonymous (signed-out) role gets nothing.
 revoke all on public.app_state from anon;
+
+-- Added 18 Dec: keep each saved state small (stops anyone filling the database).
+alter table public.app_state drop constraint if exists app_state_size;
+alter table public.app_state add constraint app_state_size check (pg_column_size(state) < 200000);

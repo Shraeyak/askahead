@@ -37,7 +37,7 @@ if (AUTH.enabled) {
     if (error) console.warn('load failed', error.message);
     // tidy the ?code= from the address bar after Google sends her back
     if (location.search.includes('code=')) history.replaceState(null, '', location.pathname);
-    window.APP?.signedIn(name, data?.state || null);
+    window.APP?.signedIn(name, data?.state || null, uid);
   }
 
   sb.auth.getSession().then(({ data }) => onSession(data.session));
