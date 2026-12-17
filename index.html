@@ -151,6 +151,13 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
 @keyframes tw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.6) rotate(20deg);opacity:.5}}
 .halo{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(236,233,255,.9) 35%,rgba(201,195,250,0) 70%);pointer-events:none}
 /* sheet + toast */
+.stp{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 4px;text-align:left;font-family:var(--sans);color:var(--ink);cursor:pointer;min-height:52px}
+.stp+.stp{border-top:1px solid var(--line)}
+.stp .num{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:600 14px var(--sans);background:var(--paper2);color:var(--mute)}
+.stp b{font-weight:600;display:block;font-size:15.5px}.stp .sm{display:block;font-size:13px}
+.stp.ok .num{background:var(--teal-l);color:var(--teal)}.stp.ok b{font-weight:500;color:var(--mute)}
+.stp.nx .num{background:var(--act);color:#fff;box-shadow:0 0 0 4px rgba(59,52,168,.14)}
+.stp:active{background:var(--paper2)}
 .tag{flex:none;border-radius:999px;padding:5px 11px;font:600 12px var(--sans);letter-spacing:.02em;white-space:nowrap}
 .bre{position:relative;width:220px;height:220px;display:grid;place-items:center;margin:10px 0 4px}
 .bre i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,var(--lilac) 55%,#C9C3FA 100%);animation:breathe 10s ease-in-out infinite}
@@ -469,21 +476,41 @@ welcome:()=>`<div class="scr" style="padding:0;gap:0">
   <button class="gbtn" data-login="1"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
   <div class="sm row" style="justify-content:center;gap:6px;text-align:center">${I('lock',15)} Private to you. We never share your tests.</div>
  </div></div>`,
-home:()=>{const t=T[S.test];const dl=daysTo(S.date);const ck=t?t.prep.filter((_,i)=>S.checks[S.test+i]).length:0;
+home:()=>{const t=T[S.test];const dl=daysTo(S.date);
  const rep=(()=>{const i=S.history.findIndex(h=>!h.note);return i>-1?rowBtn(`data-rep="${i}"`,I('file',22),'var(--lilac)','Report day: '+T[S.history[i].t].name,'What to ask, and what the doctor said'):''})();
+ const ph=t?(S.ph||(dl===0?'clinic':dl!=null&&dl<0?'after':'before')):null;
+ const PT={'Why':'Why this test','What happens':'What happens','Prepare list':'Get ready','Questions':'My questions','Buddy':'Someone to come','Say this':'What to say'};
+ const before=()=>{const p=readyParts(),ni=p.findIndex(x=>!x[1]),n=p.filter(x=>x[1]).length;return`
+  <div class="card" style="padding:14px 14px 8px">
+   <div class="row" style="justify-content:space-between;padding:0 4px 6px"><span class="eyebrow" style="color:var(--act)">Before you go</span><span class="sm">${n} of ${p.length} done</span></div>
+   ${p.map(([l,ok,sub],i)=>`<button class="stp ${ok?'ok':i===ni?'nx':''}" data-go="${STEPGO[l]}"><span class="num">${ok?I('check',16,'stroke-width:2.4'):i+1}</span><span class="grow"><b>${PT[l]}</b><span class="sm">${sub}</span></span>${i===ni?'<span class="tag" style="background:var(--act);color:#fff">Next</span>':I('chev',16,'color:var(--mute)')}</button>`).join('')}
+  </div>
+  ${ni>-1?`<button class="cta" data-go="${STEPGO[p[ni][0]]}">Next: ${STEPLBL[p[ni][0]]} <span class="arr">${I('arrow',22)}</span></button>`:`<button class="cta mari" data-go="readyyay">You're ready <span class="arr">${I('heart',22)}</span></button>`}
+  <div class="card row" style="align-items:flex-start;gap:12px;background:var(--lilac);box-shadow:none">${peb(44)}<div><div class="eyebrow" style="color:var(--act)">Pebble's tip</div><div style="margin-top:6px">${t.tip}</div></div></div>
+  ${S.buddy?rowBtn('data-bnudge="1"',I('chat',22),'var(--blush)',S.buddy.ok?'Send '+esc(S.buddy.name)+' the day-of tips':'Remind '+esc(S.buddy.name),'Opens WhatsApp with the message ready'):''}`};
+ const clinic=()=>`
+  <div class="band night grain" style="background:var(--night);display:flex;flex-direction:column;gap:14px;padding:20px">
+   <div class="row" style="gap:12px;align-items:center">${peb(56)}<div><div class="eyebrow" style="color:var(--mari)">Waiting to go in?</div><div class="h2" style="font-size:28px;margin-top:4px">Pass the time <em>calmly</em></div></div></div>
+   <button class="cta mari" data-go="pop">Play a quick game <span class="arr">${I('spark',22)}</span></button>
+   <div class="row" style="gap:10px"><button class="wcard row" data-sheet="breath" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:#C9C3FA;color:var(--night);width:38px;height:38px;border-radius:12px">${I('leaf',19)}</span><b style="font-weight:600;font-size:15px">Breathe</b></button><button class="wcard row" data-go="g54" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:#FFEBB3;color:var(--night);width:38px;height:38px;border-radius:12px">${I('smile',19)}</span><b style="font-weight:600;font-size:15px">Find five</b></button></div>
+  </div>
+  ${rowBtn('data-go="say"',I('shield',22),'var(--teal-l)','In the room: what to say','Ask for a woman, ask to pause, ask questions')}
+  ${rowBtn('data-go="what"',I('route',22),'var(--sky)','What happens, step by step',t.min)}
+  ${S.buddy?rowBtn('data-bnudge="1"',I('chat',22),'var(--blush)','Send '+esc(S.buddy.name)+' the day-of tips','Opens WhatsApp with the message ready'):''}`;
+ const after=()=>`
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+   <div class="row" style="gap:12px;align-items:center">${peb(52)}<div><div class="eyebrow" style="color:var(--act)">After the test</div><div class="h3" style="margin-top:4px">You did it. Rest a little.</div></div></div>
+   <div class="sm" style="color:#3B3760">Mark the test as done. I'll keep it in My tests and remind you on report day.</div>
+   <button class="cta" data-go="after">Mark test done <span class="arr">${I('check',22)}</span></button></div>
+  ${rowBtn('data-go="words"',I('file',22),'var(--sky)','Words in my report','What NILM, fibroid or BI-RADS usually mean')}
+  ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','When your next check is due')}`;
  return`<div class="scr pad-nav">
  <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">Good morning,</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div></div><div style="margin-bottom:-6px">${peb(74)}</div></div>
- ${t?`${(()=>{const p=readyParts(),ni=p.findIndex(x=>!x[1]),go2={'Why':'why','What happens':'what','Prepare list':'ready','Questions':'qs','Buddy':'buddy','Say this':'say'};return`<div class="card" style="display:flex;flex-direction:column;gap:14px;padding:18px">
-   <button class="row" data-go="path" style="border:0;background:none;padding:0;text-align:left;font-family:var(--sans);color:var(--ink);cursor:pointer"><span class="sq" style="background:var(--paper2);width:54px;height:54px;border-radius:18px">${ILL('t-'+S.test,38)}</span>
-   <span class="grow"><span class="eyebrow" style="color:var(--act)">Next up${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:6px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:3px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'Date not set yet'}</span></span>${ring(pct())}</button>
-   ${ni>-1?`<button class="cta" data-go="${go2[p[ni][0]]}" style="min-height:54px">Next: ${p[ni][0].toLowerCase()} <span class="arr" style="width:40px;height:40px">${I('arrow',20)}</span></button>`:`<button class="cta mari" data-go="readyyay" style="min-height:54px">You're ready <span class="arr" style="width:40px;height:40px">${I('heart',20)}</span></button>`}</div>`})()}
- <div class="grid2 g4">${[['what','What happens','Step by step','var(--sky)','route'],['ready','Get ready',ck+' of '+t.prep.length+' done','var(--butter)','bag'],['say','Say this','Your rights','var(--teal-l)','shield'],['buddy','Buddy',S.buddy?esc(S.buddy.name):S.alone?'Going on my own':'Bring someone','var(--blush)','users']].map(([g,l,s,b,ic])=>`<button class="tile" data-go="${g}" style="background:${b};min-height:128px"><div><b>${l}</b><div class="sm">${s}</div></div><svg class="i" width="44" height="44" viewBox="0 0 24 24" style="position:absolute;right:12px;bottom:12px;stroke-width:1.15;color:var(--ink)"><use href="#i-${ic}"/></svg></button>`).join('')}</div>
- <div class="card row" style="align-items:flex-start;gap:12px;background:var(--lilac);box-shadow:none">${peb(44)}<div><div class="eyebrow" style="color:var(--act)">Pebble's tip</div><div style="margin-top:6px">${t.tip}</div></div></div>
- ${S.buddy?rowBtn('data-bnudge="1"',I('chat',22),'var(--blush)',S.buddy.ok?'Send '+esc(S.buddy.name)+' the day-of tips':'Remind '+esc(S.buddy.name),'Opens WhatsApp with the message ready'):''}
- ${rowBtn('data-go="wait"',I('clock',22),'var(--lilac)','Waiting to go in?','Breathe, pop bubbles, or a calm look-around')}
- ${rowBtn('data-go="after"',I('check',22),'var(--paper2)','Test done?','Mark it and set the report date')}`
+ ${t?`<button class="card row" data-go="path" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
+   <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'Date not set yet'}</span></span>${ring(pct())}</button>
+ <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
+ ${ph==='clinic'?clinic():ph==='after'?after():before()}`
  :`<div class="band grain" style="background:var(--lilac);display:flex;flex-direction:column;gap:12px;padding:22px">
-   ${SPK(286,18,16,'var(--act)')}${SPK(250,60,10,'var(--ink)','tw2')}
    <div class="eyebrow" style="color:var(--act)">Nothing planned</div><div class="h2">Which test is <em>coming up?</em></div><div class="sm" style="color:#3B3760">I'll explain it before you go.</div>
    <button class="cta" data-go="choose" style="margin-top:4px">Add a test <span class="arr">${I('plus',22)}</span></button></div>
  ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','Which checks are due at my age')}
@@ -632,7 +659,7 @@ wait:()=>`<div class="scr night glowbg grain">
  <div class="grow"></div>
  <button class="ghost" data-go="say">${I('shield',18)} Open my "Say this" cards</button></div>`,
 pop:()=>`<div class="scr night grain" style="padding:0;gap:0;overflow:hidden">
- <div class="top" style="position:absolute;left:20px;right:20px;top:12px;z-index:2"><button class="rb" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" data-go="wait" aria-label="Back">${I('back',20)}</button><span class="sm" style="text-align:center">Tap as many as you like</span>${sndBtn()}</div>
+ <div class="top" style="position:absolute;left:20px;right:20px;top:12px;z-index:2"><button class="rb" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" data-go="${S.gameBack||'wait'}" aria-label="Back">${I('back',20)}</button><span class="sm" style="text-align:center">Tap as many as you like</span>${sndBtn()}</div>
  <canvas id="popc" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block"></canvas>
  <div id="popmsg" class="popmsg" aria-live="polite"></div>
  <div style="position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;pointer-events:none">${peb(70)}</div></div>`,
@@ -640,9 +667,9 @@ g54:()=>{const st=G54[G.i];if(!st)return`<div class="scr night glowbg grain" sty
  <div style="display:flex;justify-content:center">${peb(150,'cheer')}</div>
  <h2 class="h1" style="font-size:44px">You're <em>here.</em><br>You're okay.</h2>
  <p class="sm" style="font-size:16px">Your mind is back in the room. Whenever you're ready.</p>
- <button class="cta mari" data-go="wait" style="margin-top:10px">Back <span class="arr">${I('check',22)}</span></button></div>`;
+ <button class="cta mari" data-go="${S.gameBack||'wait'}" style="margin-top:10px">Back <span class="arr">${I('check',22)}</span></button></div>`;
  return`<div class="scr night glowbg grain" style="justify-content:space-between;padding-bottom:24px">
- <div class="top"><button class="rb" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" data-go="wait" aria-label="Back">${I('back',20)}</button><span class="sm">Step ${G.i+1} of 5</span><span style="width:42px"></span></div>
+ <div class="top"><button class="rb" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" data-go="${S.gameBack||'wait'}" aria-label="Back">${I('back',20)}</button><span class="sm">Step ${G.i+1} of 5</span><span style="width:42px"></span></div>
  <div style="display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center">
   <div class="serif" style="font-size:120px;line-height:.9;color:var(--mari)">${st[0]}</div>
   <h2 class="h1" style="font-size:38px">${st[1]}</h2>
@@ -721,14 +748,15 @@ const SFX=(()=>{let ac=null,br=null;const on=()=>S.snd!==false;
   on};})();
 const sndBtn=()=>`<button class="rb" data-snd="1" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" aria-label="${S.snd!==false?'Sound on':'Sound off'}">${S.snd!==false?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'}</button>`;
 const NIGHT=['say','readyyay','wait','pop','g54'];let popT=null,G={i:0,n:0};
-function go(s){stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')S.saidSeen=true;S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
+function go(s){stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['pop','g54'].includes(s)&&!['pop','g54'].includes(S.scr))S.gameBack=S.scr==='home'?'home':'wait';if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')S.saidSeen=true;S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=I('check',16,'color:var(--mari)')+esc(t);app.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function confetti(){const c=['#F2B13A','#C9C3FA','#3B34A8','#0F6B66','#D9E8FA'];for(let i=0;i<44;i++){const d=document.createElement('span');d.className='conf';d.style.left=Math.random()*100+'%';d.style.background=c[i%5];d.style.animationDelay=Math.random()*.4+'s';app.appendChild(d);setTimeout(()=>d.remove(),2400)}}
 let speaking=null;
 function setSpeakUI(){app.querySelectorAll('[data-speak]').forEach(b=>{const on=speaking===b.dataset.speak;b.classList.toggle('on',on);const l=b.querySelector('.lbl');if(l)l.textContent=on?(b.dataset.speak==='say'?'Stop reading':'Stop'):(b.dataset.speak==='say'?'Read it aloud':'Listen')})}
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=null;setSpeakUI()}
 function speak(txt,lang,key){try{if(speaking===key){stopSpeak();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=.9;u.onend=u.onerror=()=>{if(speaking===key){speaking=null;setSpeakUI()}};speaking=key;setSpeakUI();speechSynthesis.speak(u)}catch(e){speaking=null;toast('Read-aloud is not available here')}}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry]');if(!b)return;const d=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph]');if(!b)return;const d=b.dataset;
+ if(d.ph){S.ph=d.ph;save();return render()}
  if(d.go)return go(d.go);
  if(d.g54){const st=G54[G.i];SFX.chime(G.i*2+G.n);G.n++;if(G.n>=st[0]){G.i++;G.n=0;if(G.i>=G54.length){setTimeout(confetti,250);setTimeout(()=>SFX.done(),200)}}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}return render()}
  if(d.snd){SFX.toggle();const r=document.querySelectorAll('[data-snd]');r.forEach(x=>x.outerHTML=sndBtn());return}
@@ -740,7 +768,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.wg){S.wg=d.wg;return render()}
  if(d.wsave){S.qs.push('What does "'+d.wsave+'" in my report mean for me?');render();return toast('Saved to My questions')}
  if(d.login){if(REAL){if(window.AUTH&&window.AUTH.signIn){b.innerHTML='<span class="ldr"></span>Opening Google…';window.AUTH.signIn().catch(()=>{toast('Could not open Google. Try again');render()})}else toast('One moment, loading…');return}b.innerHTML='<span class="ldr"></span>Signing you in…';setTimeout(()=>{S.user='Riya';go('choose');toast('Signed in as Riya (demo)')},700);return}
- if(d.pick){S.test=d.pick;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;return go('why')}
+ if(d.pick){S.test=d.pick;S.ph=null;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;return go('why')}
  if(d.why){S.why=true;return go('what')}
  if(d.depth){S.depth=d.depth;S.tab=d.depth==='basics'?'basics':'steps';return render()}
  if(d.tab){stopSpeak();S.tab=d.tab;return render()}
