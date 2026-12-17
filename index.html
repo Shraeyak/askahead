@@ -429,9 +429,9 @@ const ILL=(n,s=56,st='')=>`<svg class="ill" width="${s}" height="${s}" viewBox="
 const SPK=()=>'';
 const fmt=d=>{if(!d)return'';const[y,m,dd]=d.split('-').map(Number);const o={weekday:'short',day:'numeric',month:'short'};if(y!==new Date().getFullYear())o.year='numeric';return new Date(y,m-1,dd).toLocaleDateString('en-IN',o)};
 const daysTo=d=>{if(!d)return null;const[y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
-function readyParts(){const t=T[S.test];if(!t)return[];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).length;return[['Why',S.why,'In plain words'],['What happens',S.what,'Step by step'],['Prepare list',ck===t.prep.length,ck+' of '+t.prep.length+' done'],['Questions',S.qs.length>0,S.qs.length+' saved'],['Buddy',!!S.buddy||!!S.alone,S.buddy?esc(S.buddy.name):S.alone?'Going on my own':'Optional'],['Say this',S.saidSeen,'Cards for the room']]}
-const STEPGO={'Why':'why','What happens':'what','Prepare list':'ready','Questions':'qs','Buddy':'buddy','Say this':'say'};
-const STEPLBL={'Why':'why this test','What happens':'what happens','Prepare list':'get ready','Questions':'my questions','Buddy':'someone to come','Say this':'what to say'};
+function readyParts(){const t=T[S.test];if(!t)return[];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).length;return[['What happens',S.what,'Why it\'s done, and step by step'],['Prepare list',ck===t.prep.length,ck+' of '+t.prep.length+' done'],['Buddy',!!S.buddy||!!S.alone,S.buddy?esc(S.buddy.name):S.alone?'Going on my own':'Optional']]}
+const STEPGO={'What happens':'what','Prepare list':'ready','Buddy':'buddy'};
+const STEPLBL={'What happens':'what happens','Prepare list':'get ready','Buddy':'someone to come'};
 function nextStep(cur){const p=readyParts();const n=p.find(x=>!x[1]&&STEPGO[x[0]]!==cur);return n?[STEPLBL[n[0]],STEPGO[n[0]]]:null}
 function nextBar(cur,ghost){if(!S.test)return'';const n=nextStep(cur);return n?`<button class="cta${ghost?' ghostcta':''}" data-go="${n[1]}">Next: ${n[0]} <span class="arr">${I('arrow',22)}</span></button>`:`<button class="cta mari" data-go="readyyay">I'm ready <span class="arr">${I('heart',22)}</span></button>`}
 const pct=()=>{const p=readyParts();return p.length?Math.round(p.filter(x=>x[1]).length/p.length*100):0};
@@ -486,7 +486,7 @@ welcome:()=>`<div class="scr" style="padding:0;gap:0">
 home:()=>{const t=T[S.test];const dl=daysTo(S.date);
  const rep=(()=>{const i=S.history.findIndex(h=>!h.note);return i>-1?rowBtn(`data-rep="${i}"`,I('file',22),'var(--lilac)','Report day: '+T[S.history[i].t].name,'What to ask, and what the doctor said'):''})();
  const ph=t?(S.ph||(dl===0?'clinic':dl!=null&&dl<0?'after':'before')):null;
- const PT={'Why':'Why this test','What happens':'What happens','Prepare list':'Get ready','Questions':'My questions','Buddy':'Someone to come','Say this':'What to say'};
+ const PT={'What happens':'Understand your test','Prepare list':'Get ready','Buddy':'Someone to come'};
  const before=()=>{const p=readyParts(),ni=p.findIndex(x=>!x[1]),n=p.filter(x=>x[1]).length;return`
   <div class="card" style="padding:14px 14px 8px">
    <div class="row" style="justify-content:space-between;padding:0 4px 6px"><span class="eyebrow" style="color:var(--act)">Before you go</span><span class="sm">${n} of ${p.length} done</span></div>
@@ -513,8 +513,8 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
   ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','When your next check is due')}`;
  return`<div class="scr pad-nav">
  <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div>${S.demo?'<span class="tag" style="background:var(--butter);color:#7A5200;display:inline-block;margin-top:6px">Demo mode</span>':''}</div><div style="margin-bottom:-6px">${peb(74)}</div></div>
- ${t?`<${S.date?'div':'button data-go="ready"'} class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
-   <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</${S.date?'div':'button'}>
+ ${t?`<button data-go="when" class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
+   <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</button>
  <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
  ${ph==='clinic'?clinic():ph==='after'?after():before()}`
  :`${rep}<div class="band grain" style="background:var(--lilac);display:flex;flex-direction:column;gap:12px;padding:22px">
@@ -544,10 +544,21 @@ why:()=>{const t=T[S.test];return`<div class="scr grain" style="background:linea
  <div class="row" style="align-items:flex-start;gap:10px;color:var(--teal)">${I('shield',22)}<div class="sm" style="color:#24504D"><b style="color:var(--teal);font-weight:600">You're in charge.</b> You can ask for a woman in the room, ask questions, or ask to pause, at any point.</div></div>
  <div class="grow"></div>
  <button class="cta" data-why="1">What happens <span class="arr">${I('arrow',22)}</span></button></div>`},
+when:()=>{const t=T[S.test];return`<div class="scr">
+ <div class="top">${back('choose')}<span style="width:42px"></span></div>
+ <div class="row" style="gap:14px;align-items:center"><span class="sq" style="background:var(--paper2);width:64px;height:64px;border-radius:20px">${ILL('t-'+S.test,46)}</span><div><div class="eyebrow">${t.name}</div><h2 class="h2" style="margin-top:4px">When is <em>your test?</em></h2></div></div>
+ <div class="card" style="padding:16px 18px"><label class="f" for="dt">Date</label><div class="row" style="gap:8px"><input type="date" id="dt" min="${S.date&&S.date<tday()?S.date:tday()}" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
+  <div class="row sm" style="margin-top:12px;gap:8px">${I('bell',18,'color:var(--act)')}<span class="grow">I'll remind you the evening before and 2 hours before</span></div></div>
+ <div class="row" style="align-items:flex-start;padding:2px">${peb(44)}<div class="sm" style="color:#3B3760">On the day, Home opens <b style="color:var(--ink);font-weight:600">At the clinic</b> for you, with a calm game and what to say.</div></div>
+ <div class="grow"></div>
+ <button class="cta" data-go="what">Continue <span class="arr">${I('arrow',22)}</span></button>
+ <button class="ghost" data-go="what" style="border:0;color:var(--mute);min-height:40px">I don't know the date yet</button></div>`},
 what:()=>{const t=T[S.test];const tab=S.tab||'steps';return`<div class="scr">
  <div class="top">${back('home')}<button class="pill" data-speak="what">${I('speak',17)} <span class="lbl">Listen</span></button></div>
  <div class="eyebrow">${t.name} · ${t.min}</div>
  <h2 class="h2">What <em>happens</em></h2>
+ <div class="band" style="background:var(--sky);padding:16px 18px;display:flex;flex-direction:column;gap:12px"><div><div class="eyebrow" style="color:var(--act)">Why it's done</div><div style="margin-top:6px;font-size:15.5px;line-height:1.45">${t.why}</div></div>
+  <div class="row" style="justify-content:space-between;border-top:1px solid rgba(28,25,64,.1);padding-top:10px">${t.facts.map(([ic,f],i)=>`<div style="flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">${I(ic,18,'color:var(--act)')}<span style="font-size:12.5px;line-height:1.25">${f}</span></div>`).join('')}</div></div>
  <div class="eyebrow" style="margin-bottom:-6px">How much do you want to know?</div>
  <div class="seg">${[['basics','Basics'],['steps','Step by step'],['detail','Good to know']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
  ${tab==='basics'?`<div class="card" style="padding:4px 18px">${t.basics.map((b,i)=>`<div class="lrow" style="cursor:default"><span class="serif" style="font-size:22px;color:var(--act);width:18px">${i+1}</span><span>${b}</span></div>`).join('')}</div><span class="right">${I('shield',16)} You can ask for a female attendant, and to stop anytime</span>`:
@@ -560,8 +571,7 @@ ready:()=>{const t=T[S.test];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).l
  <h2 class="h2">Your <em>list</em></h2>
  <div class="card" style="padding:16px 18px 6px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${t.name}</span><span class="sm">${ck} of ${t.prep.length}</span></div><div class="prog" style="margin:12px 0 4px"><i style="width:${ck/t.prep.length*100}%"></i></div>
  ${t.prep.map((p,i)=>`<button class="ck ${S.checks[S.test+i]?'done':''}" data-chk="${i}"><span class="bx">${S.checks[S.test+i]?I('check',16,'stroke-width:2.4'):''}</span><span>${p}</span></button>`).join('')}</div>
- <div class="card" style="padding:16px 18px"><label class="f" for="dt">When is the test?</label><div class="row" style="gap:8px"><input type="date" id="dt" min="${S.test&&S.date&&S.date<tday()?S.date:tday()}" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
-  <div class="row sm" style="margin-top:12px;gap:8px">${I('bell',18,'color:var(--act)')}<span class="grow">Reminders the evening before and 2 hours before</span><b style="color:var(--teal);font-weight:600">On</b></div></div>
+ ${rowBtn('data-go="qs"',I('q',22),'var(--lilac)','My questions for the doctor',S.qs.length+' saved · add your own')}
  ${nextBar('ready')}</div>`},
 qs:()=>`<div class="scr pad-nav">
  <div class="top"><span></span><span class="pill" style="cursor:default">${S.test?T[S.test].sub:'All tests'}</span></div>
@@ -580,7 +590,7 @@ say:()=>{const c=SAY[S.sayI];return`<div class="scr night glowbg grain" style="j
   <div class="serif" style="font-size:${S.lang==='hi'?34:44}px;line-height:1.08">${c[S.lang==='hi'?1:0]}</div>
   <div class="row" style="gap:8px">${peb(40)}<span class="sm">Card ${S.sayI+1} of ${SAY.length}. It's okay to ask.</span></div></div>
  <div style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:center;gap:6px">${SAY.map((_,i)=>`<button data-sayi="${i}" aria-label="Card ${i+1}" style="border:0;cursor:pointer;height:6px;border-radius:3px;padding:0;width:${i===S.sayI?24:6}px;background:${i===S.sayI?'var(--mari)':'rgba(255,255,255,.3)'};transition:width .3s"></button>`).join('')}</div>
- <button class="cta mari" data-speak="say"><span class="lbl">Read it aloud</span> <span class="arr">${I('speak',22)}</span></button>${S.sayI<SAY.length-1||!S.test?`<button class="ghost" data-next="1">Next card ${I('chev',18)}</button>`:(()=>{const n=nextStep('say');return n?`<button class="ghost" data-go="${n[1]}">Next: ${n[0]} ${I('chev',18)}</button>`:`<button class="ghost" data-go="readyyay">I'm ready ${I('heart',18)}</button>`})()}</div></div>`},
+ <button class="cta mari" data-speak="say"><span class="lbl">Read it aloud</span> <span class="arr">${I('speak',22)}</span></button>${S.sayI<SAY.length-1||!S.test?`<button class="ghost" data-next="1">Next card ${I('chev',18)}</button>`:`<button class="ghost" data-go="home">Done ${I('check',18)}</button>`}</div></div>`},
 buddy:()=>{const B=S.bd||(S.bd={name:S.buddy?S.buddy.name:'',rel:S.buddy?S.buddy.rel:'',kind:'ask',show:false,msg:null});if(B.msg==null)B.msg=bmsg();const sent=S.buddy&&S.buddy.sentAt;return`<div class="scr">
  <div class="top">${back('home')}<b>Bring someone along</b><span style="width:42px"></span></div>
  ${sent?`<div class="band grain" style="background:var(--blush);display:flex;gap:14px;align-items:center;padding:16px 18px">${peb(60)}<div class="grow"><div class="eyebrow" style="color:#9A3D63">${S.buddy.ok?'Coming with you':'Message sent'}</div><div class="h3" style="margin-top:6px">${S.buddy.ok?esc(S.buddy.name)+' said <em>yes</em>':'Asked '+esc(S.buddy.name)}</div><div class="sm" style="color:#5A3A4A">${S.buddy.ok?"Send them the day-of tips when it's close.":'Tap below once they reply.'}</div></div></div>
@@ -614,7 +624,7 @@ path:()=>{const p=readyParts();const n=p.filter(x=>x[1]).length;const ni=p.findI
 readyyay:()=>`<div class="scr night glowbg grain" style="text-align:center;justify-content:space-between;padding-bottom:24px">
  ${SPK(50,60,20,'var(--mari)')}${SPK(300,90,14,'#C9C3FA','tw2')}${SPK(70,300,12,'#C9C3FA','tw3')}${SPK(296,280,22,'var(--mari)','tw2')}
  <div style="display:flex;justify-content:center;padding-top:40px;position:relative"><div class="halo" style="width:300px;height:300px;left:50%;top:55%;transform:translate(-50%,-50%);opacity:.25"></div><div style="position:relative">${peb(190,'cheer')}</div></div>
- <div><div class="eyebrow" style="color:#BDB6F0">${S.test?T[S.test].name:''}</div><h2 class="h1" style="font-size:56px;margin-top:10px">You're <em>ready.</em></h2><p class="sm" style="font-size:16px;margin:10px 0 0">You know why, what happens, and what to say.</p><p class="sm" style="font-size:15px;margin:14px auto 0;max-width:290px;color:#fff">On the day, open <b style="color:var(--mari);font-weight:600">At the clinic</b> on Home for calm games and your "Say this" cards.</p></div>
+ <div><div class="eyebrow" style="color:#BDB6F0">${S.test?T[S.test].name:''}</div><h2 class="h1" style="font-size:56px;margin-top:10px">You're <em>ready.</em></h2><p class="sm" style="font-size:16px;margin:10px 0 0">You know why, what happens, and what to bring.</p><p class="sm" style="font-size:15px;margin:14px auto 0;max-width:290px;color:#fff">On the day, open <b style="color:var(--mari);font-weight:600">At the clinic</b> on Home for calm games and your "Say this" cards.</p></div>
  ${S.buddy&&S.buddy.ok?`<div class="row" style="background:rgba(255,255,255,.08);border-radius:20px;padding:14px;text-align:left"><span class="sq" style="background:rgba(255,255,255,.12)">${I('users',22)}</span><div><b style="font-weight:600">${esc(S.buddy.name)} is coming with you</b><div class="sm">I'll remind you both the evening before.</div></div></div>`:''}
  <button class="cta mari" data-go="home">Continue <span class="arr">${I('arrow',22)}</span></button></div>`,
 after:()=>`<div class="scr grain" style="padding:0;gap:0">
@@ -751,7 +761,7 @@ const SFX=(()=>{let ac=null,br=null;const on=()=>S.snd!==false;
   on};})();
 const sndBtn=()=>`<button class="rb" data-snd="1" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" aria-label="${S.snd!==false?'Sound on':'Sound off'}">${S.snd!==false?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'}</button>`;
 const NIGHT=['say','readyyay','wait','pop','g54'];let popT=null,G={i:0,n:0};
-function go(s){stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['pop','g54'].includes(s)&&!['pop','g54'].includes(S.scr))S.gameBack=S.scr==='home'?'home':'wait';if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')S.saidSeen=true;S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
+function go(s){stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['pop','g54'].includes(s)&&!['pop','g54'].includes(S.scr))S.gameBack=S.scr==='home'?'home':'wait';if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')S.saidSeen=true;if(s==='path'||s==='why')s=S.test?'what':'choose';if(s==='when'&&!S.test)s='choose';S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=I('check',16,'color:var(--mari)')+esc(t);app.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function confetti(){const c=['#F2B13A','#C9C3FA','#3B34A8','#0F6B66','#D9E8FA'];for(let i=0;i<44;i++){const d=document.createElement('span');d.className='conf';d.style.left=Math.random()*100+'%';d.style.background=c[i%5];d.style.animationDelay=Math.random()*.4+'s';app.appendChild(d);setTimeout(()=>d.remove(),2400)}}
 let speaking=null;
@@ -769,11 +779,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.signout){(window.AUTH&&window.AUTH.signOut?window.AUTH.signOut():Promise.resolve()).finally(()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go('welcome');toast('Signed out')});return}
  if(d.age){S.age=+d.age;return render()}
  if(d.last){const[k,v]=d.last.split(':');(S.last||(S.last={}))[k]=v;return render()}
- if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;return go('why')}
+ if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;return go('when')}
  if(d.wg){S.wg=d.wg;return render()}
  if(d.wsave){S.qs.push('What does "'+d.wsave+'" in my report mean for me?');render();return toast('Saved to My questions')}
  if(d.login){if(REAL){if(window.AUTH&&window.AUTH.signIn){b.innerHTML='<span class="ldr"></span>Opening Google…';window.AUTH.signIn().catch(()=>{toast('Could not open Google. Try again');render()})}else toast('One moment, loading…');return}b.innerHTML='<span class="ldr"></span>Signing you in…';setTimeout(()=>{S.user='Riya';go('choose');toast('Signed in as Riya (demo)')},700);return}
- if(d.pick){S.test=d.pick;S.ph=null;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;return go('why')}
+ if(d.pick){S.test=d.pick;S.ph=null;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;return go('when')}
  if(d.why){S.why=true;return go('what')}
  if(d.depth){S.depth=d.depth;S.tab=d.depth==='basics'?'basics':'steps';return render()}
  if(d.tab){stopSpeak();S.tab=d.tab;return render()}
