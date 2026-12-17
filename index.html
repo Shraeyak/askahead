@@ -415,10 +415,11 @@ const REAL='%VITE_SUPABASE_URL%'.startsWith('http');
 let S;const KEY='askahead-v1';
 function fresh(){return{scr:'welcome',test:null,depth:null,tab:'steps',date:'',time:'',checks:{},qs:['When will I get the report?'],buddy:null,saidSeen:false,why:false,what:false,history:REAL?[]:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}],sayI:0,lang:'en',report:'',ready:false}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+function startDemo(){S=Object.assign(fresh(),{demo:true,user:'Riya',scr:'choose',history:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}]});save();toast('Demo: nothing is saved online')}
 function tday(){return new Date().toLocaleDateString('en-CA')}
 function tidy(){if(!S)return;const t=tday();if(S.report&&S.report<t)S.report='';if(S.date&&!/^\d{4}-\d{2}-\d{2}$/.test(S.date))S.date='';(S.history||[]).forEach(h=>{if(h.r&&h.d&&h.r<h.d)h.r='';if(h.next&&h.d&&h.next<=h.d)h.next=''})}
 tidy();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.AUTH&&window.AUTH.push&&window.AUTH.push(S)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(!S.demo)window.AUTH&&window.AUTH.push&&window.AUTH.push(S)}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app'),sb=document.getElementById('sb');
 const PB=document.getElementById('pb').innerHTML;
@@ -479,6 +480,7 @@ welcome:()=>`<div class="scr" style="padding:0;gap:0">
   <div class="row" style="flex-wrap:wrap;gap:6px">${Object.values(T).filter(t=>!t.more).map(t=>`<span class="pill" style="cursor:default;background:#fff">${t.name}</span>`).join('')}<span class="pill" style="cursor:default;background:transparent;border-style:dashed">+${Object.values(T).filter(t=>t.more).length} more</span></div>
   <div class="grow"></div>
   <button class="gbtn" data-login="1"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+  ${REAL?`<button class="ghost" data-demo="1" style="border:0;min-height:40px;margin-top:-6px;color:var(--act)">Try it without signing in</button>`:''}
   <div class="sm row" style="justify-content:center;gap:6px;text-align:center">${I('lock',15)} Private to you. We never share your tests.</div>
  </div></div>`,
 home:()=>{const t=T[S.test];const dl=daysTo(S.date);
@@ -510,7 +512,7 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
   ${rowBtn('data-go="words"',I('file',22),'var(--sky)','Words in my report','What NILM, fibroid or BI-RADS usually mean')}
   ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','When your next check is due')}`;
  return`<div class="scr pad-nav">
- <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div></div><div style="margin-bottom:-6px">${peb(74)}</div></div>
+ <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div>${S.demo?'<span class="tag" style="background:var(--butter);color:#7A5200;display:inline-block;margin-top:6px">Demo mode</span>':''}</div><div style="margin-bottom:-6px">${peb(74)}</div></div>
  ${t?`<${S.date?'div':'button data-go="ready"'} class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
    <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</${S.date?'div':'button'}>
  <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
@@ -684,7 +686,7 @@ hist:()=>{const done=S.history.filter(h=>h.s==='Done').length;const n=S.history.
  <div class="grid2">${[['plan','My screening plan','What is due','var(--butter)','cal'],['words','Words in my report','Plain meanings','var(--sky)','file']].map(([g,t,sub,bg,ic])=>`<button class="tile" data-go="${g}" style="background:${bg};min-height:112px"><div><b>${t}</b><div class="sm">${sub}</div></div>${I(ic,34,'position:absolute;right:12px;bottom:12px;opacity:.75')}</button>`).join('')}</div>
  <div class="card" style="padding:2px 16px">${S.history.map((h,i)=>[h,i]).reverse().map(([h,i])=>`<button class="lrow" data-rep="${i}" style="align-items:flex-start"><span class="sq" style="background:${T[h.t].bg}">${ILL('t-'+h.t,32)}</span><span class="grow"><b style="font-weight:600">${T[h.t].name}</b><div class="sm">${fmt(h.d)}${h.r?' · report '+fmt(h.r):''}</div><div class="sm" style="color:#3B3760;margin-top:2px">${h.note?'“'+esc(h.note)+'”':'<span style="color:var(--act);font-weight:500">+ Add what the doctor said</span>'}</div>${h.next?`<div class="sm">Next due ${fmt(h.next)}</div>`:''}</span>${I('chev',18,'color:var(--mute);margin-top:12px')}</button>`).join('')}</div>
  ${n?`<div class="row" style="align-items:flex-start;gap:10px">${peb(42)}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">Coming up:</b> your next ${T[n.t].name.toLowerCase()} is due ${fmt(n.next)}. I'll remind you a month before.</div></div>`:''}
- ${REAL?`<button class="ghost" data-signout="1">Sign out</button>`:`<button class="ghost" data-reset="1">Reset the demo</button>`}</div>${nav('hist')}`}
+ ${S.demo?`<button class="ghost" data-exitdemo="1">Exit demo</button>`:REAL?`<button class="ghost" data-signout="1">Sign out</button>`:`<button class="ghost" data-reset="1">Reset the demo</button>`}</div>${nav('hist')}`}
 };
 const sheets={breath:()=>`<div class="sheet" data-close="1"><div style="align-items:center;text-align:center"><div class="grab"></div>
  <div class="eyebrow" style="color:var(--act)">Breathe with Pebble</div><div class="sm" style="margin-top:-8px">${S.snd!==false?'Soft bells guide your breath':'Sound is off'}</div>
@@ -756,7 +758,9 @@ let speaking=null;
 function setSpeakUI(){app.querySelectorAll('[data-speak]').forEach(b=>{const on=speaking===b.dataset.speak;b.classList.toggle('on',on);const l=b.querySelector('.lbl');if(l)l.textContent=on?(b.dataset.speak==='say'?'Stop reading':'Stop'):(b.dataset.speak==='say'?'Read it aloud':'Listen')})}
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=null;setSpeakUI()}
 function speak(txt,lang,key){try{if(speaking===key){stopSpeak();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=.9;u.onend=u.onerror=()=>{if(speaking===key){speaking=null;setSpeakUI()}};speaking=key;setSpeakUI();speechSynthesis.speak(u)}catch(e){speaking=null;toast('Read-aloud is not available here')}}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph]');if(!b)return;const d=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph],[data-demo],[data-exitdemo]');if(!b)return;const d=b.dataset;
+ if(d.demo){startDemo();return go('choose')}
+ if(d.exitdemo){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go('welcome');return toast('Demo ended')}
  if(d.ph){S.ph=d.ph;save();return render()}
  if(d.go)return go(d.go);
  if(d.g54){const st=G54[G.i];SFX.chime(G.i*2+G.n);G.n++;if(G.n>=st[0]){G.i++;G.n=0;if(G.i>=G54.length){setTimeout(confetti,250);setTimeout(()=>SFX.done(),200)}}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}return render()}
@@ -813,9 +817,10 @@ app.addEventListener('input',e=>{const id=e.target.id;if(id==='wq'){S.wqv=e.targ
 app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){const v=e.target.value;if(v&&v<tday()&&v!==S.date){e.target.value=S.date||'';return toast('Pick today or a later date')}S.date=v;S.ph=null;save()}if(id==='tm'){S.time=e.target.value;save()}if(id==='rp'){const v=e.target.value;if(v&&v<tday()){e.target.value=S.report||'';return toast('Pick today or a later date')}S.report=v;save()}});
 if(!V[S.scr])S.scr='welcome';
 if(!S.user&&S.scr!=='welcome')S.scr='welcome';
+if(/[?&]demo=1/.test(location.search)&&!(S&&S.uid)){startDemo();history.replaceState(null,'',location.pathname)}
 render(true);
 window.APP={signedIn(name,remote,uid){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;tidy();S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
- signedOut(){if(REAL){try{localStorage.removeItem(KEY)}catch(e){}if(S.user){S=fresh();go('welcome')}}}};
+ signedOut(){if(REAL&&!S.demo){try{localStorage.removeItem(KEY)}catch(e){}if(S.user){S=fresh();go('welcome')}}}};
 window.addEventListener('p3-ready',()=>{if(S.scr==='pop')startPop()});
 }</script>
 </body></html>
