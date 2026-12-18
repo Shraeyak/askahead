@@ -54,11 +54,13 @@ export function createFeltPebble(canvas, opts = {}) {
     yaw: spring(28, 8.5),        // body follows the eyes, slower
     gx: spring(260, 26), gy: spring(260, 26), // gaze
     leaf: spring(80, 3.2),
-    blinkT: 2, blink: 1, happy: 0, waveT: 0, spinT: -1, queue: [],
+    blinkT: 2, blink: 1, happy: 0, waveT: 0, spinT: -1, queue: [], eyeHold: null,
   };
   let ptr = null, lastRock = 0;
   const api = {};
   api.lookAt = (nx, ny) => { ptr = nx == null ? null : { x: nx, y: ny }; };
+  api.eyes = v => { S.eyeHold = v; };
+  api.puff = v => { S.sq.t = v * .07; };
   api.poke = (side = 0) => { S.sq.v -= 3.2; S.rock.v += side * 1.6; S.leaf.v += (Math.random() - .5) * 6; S.happy = .9; };
   api.play = m => {
     if (m === 'hop') S.queue.push({ at: 0, f: () => { S.sq.t = -.13; } }, { at: .13, f: () => { S.sq.t = 0; S.vy = 3.1; S.air = true; S.sq.v += 2.6; } });
@@ -104,7 +106,8 @@ export function createFeltPebble(canvas, opts = {}) {
     squash.scale.set(sxz, 1 + s, sxz);
     pivot.position.set(-S.rock.x * .55, BASE + S.y, 0); pivot.rotation.set(S.pitch.x * .5, S.yaw.x + (S.spinT >= 0 ? THREE.MathUtils.smoothstep(S.spinT / .9, 0, 1) * Math.PI * 2 : 0), S.rock.x);
     uShear.value.set(THREE.MathUtils.clamp(S.shx.x, -.12, .12), THREE.MathUtils.clamp(S.shz.x + S.pitch.x * .05, -.1, .1));
-    const sy = S.happy > 0 ? Math.min(S.blink, .55 + .45 * (1 - Math.min(1, S.happy * 3))) : S.blink;
+    let sy = S.happy > 0 ? Math.min(S.blink, .55 + .45 * (1 - Math.min(1, S.happy * 3))) : S.blink;
+    if (S.eyeHold != null) sy = Math.max(.06, Math.min(sy, S.eyeHold));
     eyes.forEach(e => { const p = placeEye(e, S.gx.x, S.gy.x, sy); e.m.position.x += shearAt(p.y, uShear.value.x); e.m.position.z += shearAt(p.y, uShear.value.y); });
     sp.position.set(spBase.x + shearAt(spBase.y, uShear.value.x), spBase.y, spBase.z + shearAt(spBase.y, uShear.value.y)); sp.rotation.z = THREE.MathUtils.clamp(S.leaf.x + S.shx.x * -1.5, -.6, .6);
     contact.scale.setScalar(Math.max(.4, 1 - S.y * .7)); contact.material.opacity = Math.max(.25, 1 - S.y * 1.2); contact.position.x = pivot.position.x;

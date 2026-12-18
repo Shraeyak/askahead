@@ -165,6 +165,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
 .bre{position:relative;width:220px;height:220px;display:grid;place-items:center;margin:10px 0 4px}
 .bre i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,var(--lilac) 55%,#C9C3FA 100%);animation:breathe 10s ease-in-out infinite}
 .bre i+i{inset:-16px;background:none;border:1.5px solid rgba(59,52,168,.16);animation-delay:.2s}
+#bre i{animation:none;transform:scale(.72);will-change:transform}#bre .ring{position:absolute;inset:-16px;width:252px;height:252px;transform:rotate(-90deg);pointer-events:none}#bre .ring circle{fill:none;stroke-width:5}#bre .peb3d{position:relative}.brlab{display:flex;align-items:baseline;gap:10px;justify-content:center;margin:2px 0 -2px}
 .bre span{grid-area:1/1;position:relative;font:400 30px var(--serif);color:var(--ink)}
 .bre .bi{animation:bin 10s infinite}.bre .bo{animation:bout 10s infinite}
 @keyframes breathe{0%{transform:scale(.6)}40%{transform:scale(1)}100%{transform:scale(.6)}}
@@ -718,14 +719,17 @@ hist:()=>{const done=S.history.filter(h=>h.s==='Done').length;const n=S.history.
  ${n?`<div class="row" style="align-items:flex-start;gap:10px">${peb(42)}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">Coming up:</b> your next ${T[n.t].name.toLowerCase()} is due ${fmt(n.next)}. I'll remind you a month before.</div></div>`:''}
  ${S.demo?`<button class="ghost" data-exitdemo="1">Exit demo</button>`:REAL?`<button class="ghost" data-signout="1">Sign out</button>`:`<button class="ghost" data-reset="1">Reset the demo</button>`}</div>${nav('hist')}`}
 };
-let BRT=null;function brTimer(){clearInterval(BRT);const t0=performance.now();const tick=()=>{const L=document.getElementById('brl');if(!L){clearInterval(BRT);return}const t=(performance.now()-t0)/1000,N=document.getElementById('brn'),T2=document.getElementById('brt'),P=document.getElementById('brp');
- if(t>=60){clearInterval(BRT);SFX.breathStop();L.textContent='Done';N.textContent='';T2.textContent='1 calm minute';P.style.width='100%';document.getElementById('bre')?.classList.add('stop');return}
- const k=t%10,inn=k<4;L.textContent=inn?'Breathe in':'Breathe out';N.textContent=Math.ceil(inn?4-k:10-k);const r=Math.ceil(60-t);T2.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' left';P.style.width=(t/60*100)+'%'};tick();BRT=setInterval(tick,200)}
+let BRT=null;const BRC=2*Math.PI*118;function brRel(){clearInterval(BRT);try{window.P3&&(window.P3.eyes(null),window.P3.puff(0))}catch(e){}}
+function brTimer(){clearInterval(BRT);const t0=performance.now(),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const tick=()=>{const L=document.getElementById('brl');if(!L){brRel();return}const t=(performance.now()-t0)/1000,N=document.getElementById('brn'),T2=document.getElementById('brt'),P=document.getElementById('brp'),R=document.getElementById('brr'),D=document.querySelector('#bre i');
+ if(t>=60){brRel();SFX.breathStop();L.textContent='Done';N.textContent='';T2.textContent='1 calm minute';P.style.width='100%';if(R)R.style.strokeDashoffset=0;document.getElementById('bre')?.classList.add('stop');try{window.P3&&window.P3.play('cheer')}catch(e){}return}
+ const k=t%10,inn=k<4,f=inn?ez(k/4):1-ez((k-4)/6);L.textContent=inn?'Breathe in':'Breathe out';N.textContent=Math.ceil(inn?4-k:10-k);const r=Math.ceil(60-t);T2.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' left';P.style.width=(t/60*100)+'%';
+ if(R)R.style.strokeDashoffset=(BRC*(1-f)).toFixed(1);if(D)D.style.transform='scale('+(.72+.28*f).toFixed(3)+')';try{if(window.P3){window.P3.eyes(1-f*.97);window.P3.puff(f)}}catch(e){}};tick();BRT=setInterval(tick,33)}
 const sheets={breath:()=>`<div class="sheet" data-close="1"><div style="align-items:center;text-align:center"><div class="grab"></div>
  <div class="eyebrow" style="color:var(--act)">Breathe with Pebble</div><div class="sm" style="margin-top:-8px">${S.snd!==false?'Soft bells guide your breath':'Sound is off'}</div>
- <div class="bre" id="bre"><i></i><i></i><span style="display:flex;flex-direction:column;align-items:center;gap:2px"><span id="brl" style="font:400 26px var(--serif)">Breathe in</span><b id="brn" style="font:600 34px var(--sans);color:var(--act)">4</b></span></div>
+ <div class="bre" id="bre"><i></i><svg class="ring" viewBox="0 0 252 252" aria-hidden="true"><circle cx="126" cy="126" r="118" stroke="rgba(59,52,168,.12)"/><circle id="brr" cx="126" cy="126" r="118" stroke="var(--act)" stroke-linecap="round" stroke-dasharray="${BRC.toFixed(1)}" stroke-dashoffset="${BRC.toFixed(1)}"/></svg>${peb(112)}</div>
+ <div class="brlab"><span id="brl" style="font:400 26px var(--serif);color:var(--ink)">Breathe in</span><b id="brn" style="font:600 28px var(--sans);color:var(--act);min-width:20px;text-align:left">4</b></div>
  <div class="row" style="gap:8px;align-items:center;justify-content:center"><div style="width:180px;height:6px;border-radius:6px;background:rgba(28,25,64,.08);overflow:hidden"><i id="brp" style="display:block;height:100%;width:0;background:var(--act);border-radius:6px;transition:width .25s linear"></i></div><span class="sm" id="brt" style="min-width:64px;text-align:left">1:00 left</span></div>
- <div class="sm" style="color:#3B3760">In for 4, out for 6. Six slow breaths.</div>
+ <div class="sm" style="color:#3B3760">In as the ring fills, out as it empties.</div>
  <button class="cta" data-close="1" style="align-self:stretch">I feel calmer <span class="arr">${I('check',22)}</span></button></div></div>`,doc:()=>`<div class="sheet" data-close="1"><div><div class="grab"></div><div class="row" style="justify-content:space-between"><div><div class="eyebrow">For your doctor</div><h2 class="h2" style="margin-top:6px">My test <em>summary</em></h2></div>${peb(56)}</div>
  <div class="card" style="padding:2px 16px">${Object.keys(T).map(k=>{const l=S.history.filter(h=>h.t===k).sort((a,b)=>b.d.localeCompare(a.d))[0];return`<div class="lrow" style="cursor:default"><span class="sq" style="background:${T[k].bg};width:40px;height:40px;border-radius:13px">${ILL('t-'+k,28)}</span><span class="grow"><b style="font-weight:600">${T[k].name}</b><div class="sm">${l?'Last '+fmt(l.d)+(l.note?' · '+esc(l.note):''):'No record yet'}${l&&l.next?' · next '+fmt(l.next):''}</div></span></div>`}).join('')}</div>
  <button class="cta" data-close="1">Done <span class="arr">${I('check',22)}</span></button></div></div>`,
@@ -755,7 +759,7 @@ const BG=(()=>{const c=document.getElementById('bg'),x=c.getContext('2d'),ph=doc
  return{set(m){if(m!==mode){mode=m;if(RM)requestAnimationFrame(draw)}}}})();
 let mv=0,timer;
 function render(enter){app.innerHTML=V[S.scr]();if(speaking)setSpeakUI();const s=app.querySelector('.scr');if(enter&&s)s.classList.add('enter');sb.classList.toggle('dark',NIGHT.includes(S.scr));BG.set(NIGHT.includes(S.scr)?'night':'day');save();clearInterval(timer);
- const cheer=!!app.querySelector('.peb3d.cheer');const doMove=()=>{if(!window.P3||!app.querySelector('.peb3d'))return;window.P3.play(cheer&&mv%2===0?'cheer':MOVES[mv%MOVES.length]);mv++};
+ const cheer=!!app.querySelector('.peb3d.cheer');const doMove=()=>{if(!window.P3||!app.querySelector('.peb3d')||document.getElementById('bre'))return;window.P3.play(cheer&&mv%2===0?'cheer':MOVES[mv%MOVES.length]);mv++};
  setTimeout(doMove,cheer?300:700);timer=setInterval(doMove,3400);if(S.scr==='pop')startPop()}
 let GAME=null;
 const WORRY={'Will it hurt?':"Most women feel pressure, not pain. You can say stop anytime.",'A male doctor?':'You can ask for a woman doctor, or a female attendant in the room.','The waiting':"Waiting is the hardest part, and you're already doing it.",'Bad news?':'Most results are normal. Tests are there to catch things early.','Feeling shy':'Doctors do this every day. A sheet keeps you covered.','What if I panic?':'Breathe out slowly. You can pause anytime.','Undressing':'Only what is needed, and only for a few minutes.','Forgetting my questions':"They're saved in My questions. Just show the doctor."};
@@ -830,7 +834,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.lang){stopSpeak();S.lang=d.lang;return render()}
  if(d.speak){if(d.speak==='say'){const c=SAY[S.sayI];speak(S.lang==='hi'?c[1]:c[0],S.lang==='hi'?'hi-IN':'en-IN','say')}else{const t=T[S.test],txt=t.steps.map(s=>s[0]+'. '+s[1]).join(' ');playVox('audio/'+S.test+'.mp3','what',()=>speak(txt,'en-IN','what'))}return}
  if(d.sheet){app.insertAdjacentHTML('beforeend',sheets[d.sheet]());if(d.sheet==='breath'){SFX.breathStart();brTimer()}return}
- if(d.close){if(b.classList.contains('sheet')&&e.target!==b)return;SFX.breathStop();clearInterval(BRT);app.querySelector('.sheet')?.remove();return}
+ if(d.close){if(b.classList.contains('sheet')&&e.target!==b)return;SFX.breathStop();brRel();app.querySelector('.sheet')?.remove();return}
  if(d.rel){document.getElementById('bn').value=d.rel;app.querySelectorAll('[data-rel]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(d.bok){S.buddy.ok=true;S.bd.kind='tips';S.bd.msg=null;render();confetti();return}
  if(d.brel){S.bd.rel=d.brel;if(!S.bd.name||['Mom','Partner','Sister','Friend'].includes(S.bd.name))S.bd.name=d.brel;if(!S.bd.edited)S.bd.msg=null;return render()}
