@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AskAhead · Metrics</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:AskSerif;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Outfit;src:url(/fonts/outfit-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Outfit;src:url(/fonts/outfit-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Outfit;src:url(/fonts/outfit-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{--paper:#FBF7EE;--card:#fff;--ink:#1C1940;--mute:#6E6987;--line:#ECE4D2;--act:#3B34A8;--track:#EFEAF9;--teal:#0F6B66;--warn:#9A5B00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font:400 40px/1.05 AskSerif,Georgia,serif;margin:0}
+h2{font:600 15px Outfit,sans-serif;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13.5px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:500 13.5px Outfit,sans-serif;color:var(--ink);cursor:pointer;min-height:36px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(4,1fr)}
+.two{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.tile .n{font:400 42px/1 AskSerif,Georgia,serif;margin:8px 0 4px}
+.tile .l{font-weight:600;font-size:14px}
+.tile.ns{background:var(--ink);color:#fff;border-color:var(--ink)}.tile.ns .sub{color:#C9C3FA}
+.sec{margin-top:22px}
+.sec>.h{margin:0 0 8px 2px}
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.br{display:grid;grid-template-columns:minmax(120px,38%) 1fr 74px;gap:10px;align-items:center;font-size:14px}
+.br .tr{height:14px;background:var(--track);border-radius:4px;position:relative;overflow:hidden}
+.br .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--act);border-radius:0 4px 4px 0}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.br .v small{color:var(--mute);margin-left:4px}
+.br:hover .tr i{background:#29237C}
+.fun .br{grid-template-columns:minmax(150px,34%) 1fr 110px}
+.drop{font-size:12.5px;color:var(--mute);margin:-4px 0 0 calc(min(34%,9999px) + 10px)}
+.cols{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:12px;border-bottom:1px solid var(--line)}
+.cols i{flex:1;max-width:36px;background:var(--act);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.cols i:hover{background:#29237C}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;margin-top:4px}
+.empty{color:var(--mute);font-size:14px;margin-top:8px}
+.note{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.def dt{font-weight:600;margin-top:10px}.def dd{margin:2px 0 0;color:#3B3760}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .12s;z-index:9;white-space:nowrap}
+.gr{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.gr:first-of-type{border-top:0}
+.gr b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.ok{color:var(--teal)}.bad{color:var(--warn)}
+@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.br,.fun .br{grid-template-columns:1fr 84px;row-gap:4px}.br>span:first-child{grid-column:1/-1}}
+</style></head>
+<body><div class="wrap">
+<div class="top">
+ <div><div class="sub">AskAhead · product metrics</div><h1>How the app is doing</h1></div>
+ <div class="ctrl" id="ctrl">
+  <button class="chip" data-d="7">7 days</button><button class="chip on" data-d="30">30 days</button><button class="chip" data-d="365">All</button>
+  <button class="chip" id="demo" aria-pressed="false">Include demo use</button>
+ </div>
+</div>
+<div id="out"><div class="empty">Loading…</div></div>
+<div class="sec">
+ <h2 class="h">How these are defined</h2>
+ <div class="card"><dl class="def" style="margin:0">
+  <dt>North Star: prepared tests</dt><dd>Tests marked done by someone who reached "You're ready" before the test. It counts the value we promise: walking in knowing what will happen.</dd>
+  <dt>Activation</dt><dd>Of the people who picked a test, the share who reached "You're ready" within 24 hours.</dd>
+  <dt>Input metrics</dt><dd>Read every step, Listen, Get ready, Someone to come. These are the levers that move the North Star.</dd>
+  <dt>Guardrails</dt><dd>"Hard" after the test, sign-in drop-off, app errors. If these rise, a change is hurting people even if usage goes up.</dd>
+  <dt>Privacy</dt><dd>Events carry a random device ID and small facts like which test or step. No name, email or phone number. This page only sees totals.</dd>
+ </dl></div>
+</div>
+</div>
+<div id="tip"></div>
+<script>
+const URL_='https://qojyuoyuommpandflhgk.supabase.co',KEY='sb_publishable_4eSJL7oOsdj6KLEbRNksjg_MQEo-c71';
+const TN={tvs:'Internal ultrasound',pap:'Pap smear',pelvic:'Pelvic exam',mammo:'Mammogram',colpo:'Colposcopy',endo:'Endometrial biopsy',bus:'Breast ultrasound'};
+const FN={ok:'Okay',so:'So-so',hard:'Hard',none:'Skipped'};
+const CN={breathe:'Breathe',game:'Pop the bubbles',find5:'Find five'};
+let days=30,demo=false;const out=document.getElementById('out'),tip=document.getElementById('tip');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+function bars(obj,names,unit){const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<div class="empty">No data yet</div>';const m=Math.max(...e.map(x=>x[1]),1),t=e.reduce((s,x)=>s+x[1],0);
+ return'<div class="bars">'+e.map(([k,v])=>{const n=(names&&names[k])||k;return`<div class="br" data-tip="${esc(n)}: ${v} ${unit} (${pct(v,t)}%)"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(2,100*v/m)}%"></i></span><span class="v">${v}<small>${pct(v,t)}%</small></span></div>`}).join('')+'</div>'}
+function render(d){
+ const f=d.funnel||[],top=f[0]?.users||0,a=d.activation||{},feel=d.feel||{},fT=Object.values(feel).reduce((s,x)=>s+x,0);
+ const fun='<div class="bars fun">'+f.map((s,i)=>{const prev=i?f[i-1].users:s.users;return`<div class="br" data-tip="${esc(s.step)}: ${s.users} people · ${pct(s.users,prev)}% of the step before"><span>${i+1}. ${esc(s.step)}</span><span class="tr"><i style="width:${Math.max(2,pct(s.users,top))}%"></i></span><span class="v">${s.users}<small>${pct(s.users,top)}%</small></span></div>`}).join('')+'</div>';
+ let worst=null;for(let i=1;i<f.length;i++){const lost=f[i-1].users-f[i].users;if(f[i-1].users&&(!worst||lost/f[i-1].users>worst.r))worst={r:lost/f[i-1].users,from:f[i-1].step,to:f[i].step}}
+ const daily=d.daily||[],dm=Math.max(1,...daily.map(x=>x.users));
+ const signDrop=f[0]&&f[1]?pct(f[0].users-f[1].users,f[0].users):0;
+ out.innerHTML=`
+ <div class="grid tiles">
+  <div class="card tile ns"><div class="l">Prepared tests</div><div class="n">${d.north_star}</div><div class="sub">North Star · of ${d.tests_done} tests marked done</div></div>
+  <div class="card tile"><div class="l">Activation</div><div class="n">${pct(a.activated,a.picked)}%</div><div class="sub">${a.activated} of ${a.picked} reached "You're ready" in 24 h</div></div>
+  <div class="card tile"><div class="l">Time to ready</div><div class="n">${a.median_minutes_to_ready==null?'–':a.median_minutes_to_ready+'<span style="font-size:20px"> min</span>'}</div><div class="sub">Median, from picking a test</div></div>
+  <div class="card tile"><div class="l">People</div><div class="n">${d.users}</div><div class="sub">${d.returning_users} came back on another day</div></div>
+ </div>
+ <div class="sec"><div class="card"><h2>Journey funnel</h2><div class="sub">People who did each step at least once. Bar = share of everyone who opened the app.</div>${top?fun:'<div class="empty">No data yet. Open the app once to see it here.</div>'}
+ ${worst&&worst.r>0?`<div class="note" style="margin-top:12px">Biggest drop: <b>${Math.round(worst.r*100)}%</b> leave between "${esc(worst.from)}" and "${esc(worst.to)}". Fix this step first.</div>`:''}</div></div>
+ <div class="sec grid two">
+  <div class="card"><h2>Which tests</h2><div class="sub">People who picked each test</div>${bars(d.by_test,TN,'people')}</div>
+  <div class="card"><h2>Where people came from</h2><div class="sub">First visit source (utm_source or ref in the link)</div>${bars(d.by_source,null,'people')}</div>
+ </div>
+ <div class="sec grid two">
+  <div class="card"><h2>Input metrics</h2><div class="sub">What people use on the way</div>
+   ${bars({'Listened to the steps':d.listen,'Asked someone to come':d.buddy?.ask||0,'Going on their own':d.buddy?.alone||0,'Sent the WhatsApp message':d.buddy?.sent||0},null,'people')}</div>
+  <div class="card"><h2>Calm tools</h2><div class="sub">Times opened · ${d.breathe_done} full breathing minutes</div>${bars(d.calm,CN,'opens')}</div>
+ </div>
+ <div class="sec grid two">
+  <div class="card"><h2>How did it go?</h2><div class="sub">Answer when marking a test done</div>${bars(feel,FN,'tests')}</div>
+  <div class="card"><h2>Guardrails</h2><div class="sub">Should stay low</div>
+   <div class="gr">Felt "Hard" after the test<b class="${pct(feel.hard||0,fT)>30?'bad':'ok'}">${pct(feel.hard||0,fT)}%</b></div>
+   <div class="gr">Opened but did not sign in<b class="${signDrop>50?'bad':'ok'}">${signDrop}%</b></div>
+   <div class="gr">App errors<b class="${d.js_errors>0?'bad':'ok'}">${d.js_errors}</b></div>
+   <div class="gr">On a phone<b>${d.mobile_share??0}%</b></div>
+   <div class="gr">Installed to home screen<b>${d.installed_pwa}</b></div>
+   <div class="gr">Questions saved for the doctor<b>${d.questions}</b></div>
+  </div>
+ </div>
+ <div class="sec card"><h2>People per day</h2><div class="sub">Opened the app (India time)</div>
+  ${daily.length?`<div class="cols">${daily.map(x=>`<i style="height:${Math.max(2,100*x.users/dm)}%" data-tip="${esc(x.d)}: ${x.users} people"></i>`).join('')}</div><div class="axis"><span>${esc(daily[0].d)}</span><span>${esc(daily[daily.length-1].d)}</span></div>`:'<div class="empty">No data yet</div>'}
+ </div>
+ <div class="sub" style="margin-top:12px">${d.events} events · updated ${new Date(d.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST${d.include_demo?' · includes demo use':''}</div>`}
+async function load(){out.style.opacity=.5;try{const r=await fetch(URL_+'/rest/v1/rpc/metrics_summary',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({days,include_demo:demo})});
+ if(r.status===404){out.innerHTML='<div class="note">Metrics are not set up yet. Run <b>supabase/metrics.sql</b> once in Supabase → SQL Editor.</div>';return}
+ if(!r.ok)throw new Error(r.status);render(await r.json())}catch(e){out.innerHTML='<div class="note">Could not load metrics ('+esc(e.message)+'). Try again.</div>'}finally{out.style.opacity=1}}
+document.getElementById('ctrl').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.id==='demo'){demo=!demo;b.classList.toggle('on',demo);b.setAttribute('aria-pressed',demo)}else{days=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b))}load()});
+addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';tip.style.top=(e.clientY-36)+'px'});
+load();
+</script>
+</body></html>

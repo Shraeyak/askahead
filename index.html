@@ -419,7 +419,7 @@ const REAL='%VITE_SUPABASE_URL%'.startsWith('http');
 let S;const KEY='askahead-v1';
 function fresh(){return{scr:'welcome',test:null,depth:null,tab:'steps',date:'',time:'',checks:{},qs:['When will I get the report?'],buddy:null,saidSeen:false,why:false,what:false,history:REAL?[]:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}],sayI:0,lang:'en',report:'',ready:false}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
-function startDemo(){S=Object.assign(fresh(),{demo:true,user:'Riya',scr:'choose',history:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}]});save();toast('Demo: nothing is saved online')}
+function startDemo(){S=Object.assign(fresh(),{demo:true,user:'Riya',scr:'choose',history:[{t:'pap',d:'2026-01-12',s:'Done',note:'Normal, says doctor',next:'2031-01-12'}]});save();ev('signed_in',{method:'demo'});toast('Demo: nothing is saved online')}
 const PER={pap:'avoid',pelvic:'avoid',colpo:'avoid',tvs:'avoid',mammo:'after',bus:'after',endo:'ask'};
 function perTip(){const k=PER[S.test],a=S.per;if(!k||!a)return'';if(a==='no'||a==='none')return"Good. That day should work.";
  if(k==='avoid')return a==='yes'?"Try to book 3 to 5 days after your period ends. Many clinics move this test if you're bleeding. A quick call to ask saves a trip.":"Not sure? Keep a pad handy and call the clinic if your period starts. They'll tell you whether to come.";
@@ -434,6 +434,13 @@ const CARE={pap:[['Light spotting or mild cramps for a day or two'],['Heavy blee
  endo:[['Cramps and spotting for a day or two'],['Heavy bleeding','Fever','Severe pain']]};
 const FEEL={ok:['Okay','Glad it went well.'],so:['So-so','That\'s fair. Next time will feel more familiar.'],hard:['Hard','I\'m sorry it was hard. It\'s done now, and you can tell your doctor how it felt.']};
 function bump(k){S.f=S.f||{};S.f[k]=(S.f[k]||0)+1}
+// Product events (Week 5 taxonomy: user = anon_id, event = name, properties = props). No names, emails or numbers ever go in here.
+const AID=(()=>{try{let a=localStorage.getItem('askahead-aid');if(!a){a=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('askahead-aid',a)}return a}catch(e){return 'x'+Math.random().toString(36).slice(2,12)}})();
+const SID=Math.random().toString(36).slice(2,12);
+const SRC=(()=>{try{const q=new URLSearchParams(location.search);let v=(q.get('utm_source')||q.get('ref')||q.get('src')||(q.get('demo')==='1'?'demo_link':'')).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,30);if(!v&&document.referrer&&!document.referrer.startsWith(location.origin)){try{v=new URL(document.referrer).hostname.replace(/^www\./,'').slice(0,30)}catch(e){}}const f=localStorage.getItem('askahead-src');if(!f)localStorage.setItem('askahead-src',v||'direct');return{first:f||v||'direct',now:v||'direct'}}catch(e){return{first:'direct',now:'direct'}}})();
+window.EVQ=window.EVQ||[];
+function ev(name,p){try{const e={name,props:Object.assign({},p||{},S&&S.demo?{demo:true}:{}),anon_id:AID,session_id:SID};const L=JSON.parse(localStorage.getItem('askahead-ev')||'[]');L.push(Object.assign({t:Date.now()},e));localStorage.setItem('askahead-ev',JSON.stringify(L.slice(-300)));if(window.AUTH&&window.AUTH.track)window.AUTH.track(e);else window.EVQ.push(e)}catch(x){}}
+addEventListener('error',e=>ev('js_error',{m:String(e.message||'').slice(0,80)}));
 function ics(date,time,title,note){const[y,m,d]=date.split('-').map(Number);const[h,mi]=(time||'10:00').split(':').map(Number);const p=n=>String(n).padStart(2,'0');const st=`${y}${p(m)}${p(d)}T${p(h)}${p(mi)}00`;const en=`${y}${p(m)}${p(d)}T${p(Math.min(23,h+1))}${p(mi)}00`;
  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AskAhead//EN','BEGIN:VEVENT','UID:'+Date.now()+'@askahead','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),'DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+title,'DESCRIPTION:'+note,'BEGIN:VALARM','TRIGGER:-PT14H','ACTION:DISPLAY','DESCRIPTION:'+title+' tomorrow','END:VALARM','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+title+' in 2 hours','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='askahead.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -473,7 +480,7 @@ function bmsg(){const B=S.bd||{},n=(B.name||'').trim()||'there',what=B.show&&S.t
  if(B.kind==='remind')return`Hi ${n}, a small reminder: I have ${what}${when||' coming up soon'}. See you there?`+(cal?`\n\nIn case it helps, add it to your calendar: ${cal}`:'');
  if(B.kind==='tips')return`Thank you for coming with me${when}. What would help me most:\n• Just be there, you don't need to say much\n• Please, no scary stories\n• Ask me what I need\n• Help me remember when the report comes`;
  return`Hi ${n}, I have ${what}${when}. Would you come with me? It would really help to have you there.`+(cal?`\n\nAdd it to your calendar: ${cal}`:'')}
-function bsent(){const B=S.bd;S.alone=false;S.buddy={name:(B.name||'').trim()||B.rel||'Your buddy',rel:B.rel,sentAt:Date.now(),ok:S.buddy&&S.buddy.name===((B.name||'').trim()||B.rel)?S.buddy.ok:false};save()}
+function bsent(via){ev('buddy_sent',{test:S.test,via:via||'whatsapp',named:!!(S.bd&&S.bd.show)});const B=S.bd;S.alone=false;S.buddy={name:(B.name||'').trim()||B.rel||'Your buddy',rel:B.rel,sentAt:Date.now(),ok:S.buddy&&S.buddy.name===((B.name||'').trim()||B.rel)?S.buddy.ok:false};save()}
 function planCard(p){const A=S.age,L=S.last||(S.last={});const ic=p.ic.startsWith('t-')?ILL(p.ic,32):I(p.ic,22);
  const h=S.history.filter(x=>x.t===p.k).sort((a,b)=>b.d.localeCompare(a.d))[0];let tag,bg,fg,line,due=false,chips=false;
  if(A<p.from){tag='Later';bg='var(--paper2)';fg='var(--mute)';line=p.k==='bone'?'Usually from 65. Your doctor may suggest it earlier after menopause.':'Starts around age '+p.from+'.'}
@@ -721,7 +728,7 @@ hist:()=>{const done=S.history.filter(h=>h.s==='Done').length;const n=S.history.
 };
 let BRT=null;const BRC=2*Math.PI*118;function brRel(){clearInterval(BRT);try{window.P3&&(window.P3.eyes(null),window.P3.puff(0),window.P3.calm(false))}catch(e){}}
 function brTimer(){clearInterval(BRT);try{window.P3&&window.P3.calm(true)}catch(e){}const t0=performance.now(),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const tick=()=>{const L=document.getElementById('brl');if(!L){brRel();return}const t=(performance.now()-t0)/1000,N=document.getElementById('brn'),T2=document.getElementById('brt'),P=document.getElementById('brp'),R=document.getElementById('brr'),D=document.querySelector('#bre i');
- if(t>=60){clearInterval(BRT);try{window.P3&&(window.P3.eyes(null),window.P3.puff(0))}catch(e){}SFX.breathStop();L.textContent='Done';N.textContent='';T2.textContent='1 calm minute';P.style.width='100%';if(R)R.style.strokeDashoffset=0;document.getElementById('bre')?.classList.add('stop');try{window.P3&&window.P3.play('cheer')}catch(e){}return}
+ if(t>=60){clearInterval(BRT);ev('breathe_done');try{window.P3&&(window.P3.eyes(null),window.P3.puff(0))}catch(e){}SFX.breathStop();L.textContent='Done';N.textContent='';T2.textContent='1 calm minute';P.style.width='100%';if(R)R.style.strokeDashoffset=0;document.getElementById('bre')?.classList.add('stop');try{window.P3&&window.P3.play('cheer')}catch(e){}return}
  const k=t%10,inn=k<4,f=inn?ez(k/4):1-ez((k-4)/6);L.textContent=inn?'Breathe in':'Breathe out';N.textContent=Math.ceil(inn?4-k:10-k);const r=Math.ceil(60-t);T2.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' left';P.style.width=(t/60*100)+'%';
  if(R)R.style.strokeDashoffset=(BRC*(1-f)).toFixed(1);if(D)D.style.transform='scale('+(.72+.28*f).toFixed(3)+')';try{if(window.P3){window.P3.eyes(1-f*.97);window.P3.puff(f)}}catch(e){}};tick();BRT=setInterval(tick,33)}
 const sheets={breath:()=>`<div class="sheet" data-close="1"><div style="align-items:center;text-align:center"><div class="grab"></div>
@@ -789,7 +796,7 @@ const SFX=(()=>{let ac=null,br=null;const on=()=>S.snd!==false;
   on};})();
 const sndBtn=()=>`<button class="rb" data-snd="1" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" aria-label="${S.snd!==false?'Sound on':'Sound off'}">${S.snd!==false?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>'}</button>`;
 const NIGHT=['say','readyyay','wait','pop','g54'];let popT=null,G={i:0,n:0};
-function go(s){stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['pop','g54'].includes(s)&&!['pop','g54'].includes(S.scr))S.gameBack=S.scr==='home'?'home':'wait';if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')s='home';if(s==='readyyay'&&S.scr!=='readyyay')bump('ready');if(s==='path'||s==='why')s=S.test?'what':'choose';if(s==='when'&&!S.test)s='choose';if(s==='ready'&&S.test){S.prep=S.prep||{};S.prep[S.test]=true}if(s==='home'||s==='readyyay')S.flow=false;S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
+function go(s){if(s!==S.scr){ev('screen_view',{s});if(['pop','g54'].includes(s))ev('calm_open',{tool:s==='pop'?'game':'find5'})}if(s==='readyyay'&&S.scr!=='readyyay'&&S.test){S.rdy=S.rdy||{};if(!S.rdy[S.test])ev('ready_reached',{test:S.test,mins:S.pickAt?Math.round((Date.now()-S.pickAt)/6e4):null});S.rdy[S.test]=true}stopSpeak();clearInterval(popT);stopPop();SFX.breathStop();if(s==='g54')G={i:0,n:0};if(['pop','g54'].includes(s)&&!['pop','g54'].includes(S.scr))S.gameBack=S.scr==='home'?'home':'wait';if(['plan','words'].includes(s)&&!['plan','words'].includes(S.scr))S.from=S.scr;if(['why','what','ready','say','path','after','depth'].includes(s)&&!S.test)s='choose';if(s==='say')s='home';if(s==='readyyay'&&S.scr!=='readyyay')bump('ready');if(s==='path'||s==='why')s=S.test?'what':'choose';if(s==='when'&&!S.test)s='choose';if(s==='ready'&&S.test){S.prep=S.prep||{};S.prep[S.test]=true}if(s==='home'||s==='readyyay')S.flow=false;S.scr=s;render(true);app.querySelector('.scr')?.scrollTo(0,0)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=I('check',16,'color:var(--mari)')+esc(t);app.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function confetti(){const c=['#F2B13A','#C9C3FA','#3B34A8','#0F6B66','#D9E8FA'];for(let i=0;i<44;i++){const d=document.createElement('span');d.className='conf';d.style.left=Math.random()*100+'%';d.style.background=c[i%5];d.style.animationDelay=Math.random()*.4+'s';app.appendChild(d);setTimeout(()=>d.remove(),2400)}}
 let speaking=null;
@@ -801,7 +808,7 @@ function bestVoice(lang){try{const L=lang.slice(0,2),vs=speechSynthesis.getVoice
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function speak(txt,lang,key){try{if(speaking===key){stopSpeak();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=lang;const v=bestVoice(lang);if(v)u.voice=v;u.rate=v&&/natural|neural|premium|enhanced|siri/i.test(v.name)?.95:.88;u.pitch=1.05;u.onend=u.onerror=()=>{if(speaking===key){speaking=null;setSpeakUI()}};speaking=key;setSpeakUI();speechSynthesis.speak(u)}catch(e){speaking=null;toast('Read-aloud is not available here')}}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph],[data-demo],[data-exitdemo],[data-cal],[data-per],[data-feel],[data-moret],[data-snext]');if(!b)return;const d=b.dataset;
- if(d.snext){S.sn=(S.sn||1)+1;if(S.sn>=T[S.test].steps.length)S.what=true;save();render();const sc=app.querySelector('.scr');sc&&sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});return}
+ if(d.snext){S.sn=(S.sn||1)+1;ev('step_viewed',{test:S.test,step:S.sn});if(S.sn>=T[S.test].steps.length){if(!S.what)ev('what_completed',{test:S.test});S.what=true}save();render();const sc=app.querySelector('.scr');sc&&sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});return}
  if(d.moret){S.moreT=true;return render()}
  if(d.per){S.per=d.per;save();return render()}
  if(d.feel){S.feel=d.feel;save();return render()}
@@ -812,15 +819,15 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.go)return go(d.go);
  if(d.g54){const st=G54[G.i];SFX.chime(G.i*2+G.n);G.n++;if(G.n>=st[0]){G.i++;G.n=0;if(G.i>=G54.length){setTimeout(confetti,250);setTimeout(()=>SFX.done(),200)}}try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}return render()}
  if(d.snd){SFX.toggle();const r=document.querySelectorAll('[data-snd]');r.forEach(x=>x.outerHTML=sndBtn());return}
- if(d.alone!==undefined){S.alone=d.alone==='1';S.bopen=!S.alone;if(S.alone){S.buddy=null;toast("That's okay. I'll be with you")}render();app.querySelector('.scr')?.scrollTo(0,0);return}
+ if(d.alone!==undefined){S.alone=d.alone==='1';ev('buddy_choice',{test:S.test,choice:S.alone?'alone':'ask'});S.bopen=!S.alone;if(S.alone){S.buddy=null;toast("That's okay. I'll be with you")}render();app.querySelector('.scr')?.scrollTo(0,0);return}
  if(d.signout){(window.AUTH&&window.AUTH.signOut?window.AUTH.signOut():Promise.resolve()).finally(()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go('welcome');toast('Signed out')});return}
  if(d.age){S.age=+d.age;return render()}
  if(d.last){const[k,v]=d.last.split(':');(S.last||(S.last={}))[k]=v;return render()}
- if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;S.sn=1;bump('pick');S.flow=true;return go('when')}
+ if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;S.sn=1;bump('pick');S.pickAt=Date.now();ev('test_picked',{test:S.test,from:'plan'});S.flow=true;return go('when')}
  if(d.wg){S.wg=d.wg;return render()}
- if(d.wsave){S.qs.push('What does "'+d.wsave+'" in my report mean for me?');render();return toast('Saved to My questions')}
- if(d.login){if(REAL){if(window.AUTH&&window.AUTH.signIn){b.innerHTML='<span class="ldr"></span>Opening Google…';window.AUTH.signIn().catch(()=>{toast('Could not open Google. Try again');render()})}else toast('One moment, loading…');return}b.innerHTML='<span class="ldr"></span>Signing you in…';setTimeout(()=>{S.user='Riya';go('choose');toast('Signed in as Riya (demo)')},700);return}
- if(d.pick){S.test=d.pick;S.ph=null;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;bump('pick');S.flow=true;return go('when')}
+ if(d.wsave){ev('question_added',{from:'words'});S.qs.push('What does "'+d.wsave+'" in my report mean for me?');render();return toast('Saved to My questions')}
+ if(d.login){ev('login_click',{method:REAL?'google':'proto'});if(REAL){if(window.AUTH&&window.AUTH.signIn){b.innerHTML='<span class="ldr"></span>Opening Google…';window.AUTH.signIn().catch(()=>{toast('Could not open Google. Try again');render()})}else toast('One moment, loading…');return}b.innerHTML='<span class="ldr"></span>Signing you in…';setTimeout(()=>{S.user='Riya';go('choose');toast('Signed in as Riya (demo)')},700);return}
+ if(d.pick){S.test=d.pick;S.ph=null;S.alone=false;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;bump('pick');S.pickAt=Date.now();ev('test_picked',{test:S.test,from:'choose'});S.flow=true;return go('when')}
  if(d.why){S.why=true;return go('what')}
  if(d.depth){S.depth=d.depth;S.tab=d.depth==='basics'?'basics':'steps';return render()}
  if(d.tab){stopSpeak();S.tab=d.tab;return render()}
@@ -828,12 +835,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.chk){const k=S.test+d.chk;S.checks[k]=!S.checks[k];render();const t=T[S.test];if(t.prep.every((_,i)=>S.checks[S.test+i])&&S.checks[k])toast('List done!');return}
  if(d.delq){S.qs.splice(+d.delq,1);render();return toast('Question deleted')}
  if(d.edq){const i=+d.edq,sp=document.getElementById('q'+i);sp.innerHTML=`<form class="row" style="gap:6px" data-eform="${i}"><input type="text" value="${esc(S.qs[i])}" id="qe" style="min-height:42px;padding:8px 12px"><button class="pill on">Save</button></form>`;sp.querySelector('input').focus();return}
- if(d.addq){S.qs.push(d.addq);return render()}
+ if(d.addq){S.qs.push(d.addq);ev('question_added',{from:'suggested'});return render()}
  if(d.sayi){stopSpeak();S.sayI=+d.sayi;return render()}
  if(d.next){stopSpeak();S.sayI=(S.sayI+1)%SAY.length;return render()}
  if(d.lang){stopSpeak();S.lang=d.lang;return render()}
- if(d.speak){if(d.speak==='say'){const c=SAY[S.sayI];speak(S.lang==='hi'?c[1]:c[0],S.lang==='hi'?'hi-IN':'en-IN','say')}else{const t=T[S.test],txt=t.steps.map(s=>s[0]+'. '+s[1]).join(' ');playVox('audio/'+S.test+'.mp3','what',()=>speak(txt,'en-IN','what'))}return}
- if(d.sheet){app.insertAdjacentHTML('beforeend',sheets[d.sheet]());if(d.sheet==='breath'){SFX.breathStart();brTimer()}return}
+ if(d.speak){if(speaking!==d.speak)ev('listen',{test:S.test});if(d.speak==='say'){const c=SAY[S.sayI];speak(S.lang==='hi'?c[1]:c[0],S.lang==='hi'?'hi-IN':'en-IN','say')}else{const t=T[S.test],txt=t.steps.map(s=>s[0]+'. '+s[1]).join(' ');playVox('audio/'+S.test+'.mp3','what',()=>speak(txt,'en-IN','what'))}return}
+ if(d.sheet){app.insertAdjacentHTML('beforeend',sheets[d.sheet]());if(d.sheet==='breath'){SFX.breathStart();brTimer();ev('calm_open',{tool:'breathe'})}return}
  if(d.close){if(b.classList.contains('sheet')&&e.target!==b)return;SFX.breathStop();brRel();app.querySelector('.sheet')?.remove();return}
  if(d.rel){document.getElementById('bn').value=d.rel;app.querySelectorAll('[data-rel]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(d.bok){S.buddy.ok=true;S.bd.kind='tips';S.bd.msg=null;render();confetti();return}
@@ -841,32 +848,33 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.bkind){S.bd.kind=d.bkind;S.bd.msg=null;S.bd.edited=false;return render()}
  if(d.bshow){S.bd.show=!S.bd.show;if(!S.bd.edited)S.bd.msg=null;return render()}
  if(d.bnudge){S.bd=S.bd||{};S.bd.name=S.buddy.name;S.bd.rel=S.buddy.rel;S.bd.kind=S.buddy.ok?'tips':'remind';S.bd.msg=null;S.bd.edited=false;return go('buddy')}
- if(d.wa){const t=S.bd.msg||'';const num=BNUM.replace(/\D/g,'').slice(-10);const url='https://wa.me/'+(num.length===10?'91'+num:'')+'?text='+encodeURIComponent(t);let w=null;try{w=window.open(url,'_blank');if(w)w.opener=null}catch(e){}bsent();render();if(!w){try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}toast('Message copied. Paste it in WhatsApp')}else toast('Opening WhatsApp');return}
- if(d.bshare){const t=S.bd.msg||'';const done=()=>{bsent();render()};if(navigator.share){navigator.share({text:t}).then(done).catch(()=>{})}else{try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}done();toast('Message copied. Paste it in any app')}return}
+ if(d.wa){const t=S.bd.msg||'';const num=BNUM.replace(/\D/g,'').slice(-10);const url='https://wa.me/'+(num.length===10?'91'+num:'')+'?text='+encodeURIComponent(t);let w=null;try{w=window.open(url,'_blank');if(w)w.opener=null}catch(e){}bsent('whatsapp');render();if(!w){try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}toast('Message copied. Paste it in WhatsApp')}else toast('Opening WhatsApp');return}
+ if(d.bshare){const t=S.bd.msg||'';const done=()=>{bsent('share');render()};if(navigator.share){navigator.share({text:t}).then(done).catch(()=>{})}else{try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}done();toast('Message copied. Paste it in any app')}return}
  if(d.bclear){S.buddy=null;S.bd={name:'',rel:'',kind:'ask',show:false,msg:null};return render()}
- if(d.finish){bump('done');if(S.feel)bump('feel_'+S.feel);S.history.push({feel:S.feel||'',t:S.test,d:S.date||new Date().toLocaleDateString('en-CA'),r:S.report,s:'Done',note:'',next:''});S.rIdx=S.history.length-1;S.test=null;S.checks={};S.buddy=null;S.alone=false;S.date='';S.time='';S.report='';S.ph=null;go('home');confetti();return toast('Saved. Well done!')}
+ if(d.finish){bump('done');ev('test_done',{test:S.test,feel:S.feel||'none',prepared:!!(S.rdy&&S.rdy[S.test])});if(S.feel)bump('feel_'+S.feel);S.history.push({feel:S.feel||'',t:S.test,d:S.date||new Date().toLocaleDateString('en-CA'),r:S.report,s:'Done',note:'',next:''});S.rIdx=S.history.length-1;S.test=null;S.checks={};S.buddy=null;S.alone=false;S.date='';S.time='';S.report='';S.ph=null;go('home');confetti();return toast('Saved. Well done!')}
  if(d.reset){if(b.dataset.sure){S=fresh();go('welcome')}else{b.dataset.sure=1;b.textContent='Tap again to clear everything'}return}
  if(d.toast)return toast(d.toast);
  if(d.rep!==undefined){S.rIdx=+d.rep;S.rY=undefined;return go('report')}
- if(d.addq2){S.qs.push(d.addq2);render();return toast('Saved to My questions')}
+ if(d.addq2){S.qs.push(d.addq2);ev('question_added',{from:'after'});render();return toast('Saved to My questions')}
  if(d.ry!==undefined){const y=+d.ry;S.rY=y;const h=S.history[S.rIdx];if(y>0){const[a,m,dd]=(h.r||h.d).split('-').map(Number);const n=new Date(a+y,m-1,dd);h.next=n.toLocaleDateString('en-CA')}else h.next='';return render()}
 });
 app.addEventListener('pointermove',e=>{const c=app.querySelector('.peb3d');if(!c||!window.P3)return;const r=c.getBoundingClientRect();window.P3.lookAt(Math.max(-1.5,Math.min(1.5,(e.clientX-r.left)/r.width*2-1)),Math.max(-1.5,Math.min(1.5,-((e.clientY-r.top)/r.height*2-1))))},{passive:true});
 app.addEventListener('pointerleave',()=>window.P3&&window.P3.lookAt(null));
 app.addEventListener('pointerdown',e=>{const c=e.target.closest('.peb3d');if(c&&window.P3){const r=c.getBoundingClientRect();window.P3.poke((e.clientX-r.left)/r.width<.5?-1:1)}},{passive:true});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
- if(f.id==='qf'){const v=document.getElementById('qin').value.trim();if(v){S.qs.push(v);render();toast('Question added')}}
+ if(f.id==='qf'){const v=document.getElementById('qin').value.trim();if(v){S.qs.push(v);ev('question_added',{from:'typed'});render();toast('Question added')}}
  else if(f.dataset.eform){const v=f.querySelector('input').value.trim();if(v)S.qs[+f.dataset.eform]=v;render()}
  else if(f.id==='rf'){const h=S.history[S.rIdx];h.note=document.getElementById('rn').value.trim();h.next=document.getElementById('rnext').value;if(h.next&&h.next<=tday()){h.next='';document.getElementById('rnext').value='';return toast('Next one should be a future date')}S.rY=undefined;go('hist');toast(h.next?"Saved. I'll remind you before "+fmt(h.next):'Saved')}
 
 });
 app.addEventListener('input',e=>{const id=e.target.id;if(id==='wq'){S.wqv=e.target.value;const q=S.wqv.toLowerCase().trim();let n=0;app.querySelectorAll('.wd').forEach(x=>{const on=!q||x.dataset.k.includes(q);x.style.display=on?'':'none';if(on)n++});const z=document.getElementById('wnone');if(z)z.style.display=n?'none':'';save();return}if(id==='bn'&&S.bd){S.bd.name=e.target.value;if(!S.bd.edited){S.bd.msg=bmsg();const ta=document.getElementById('bmsg');if(ta)ta.value=S.bd.msg}save()}if(id==='bmsg'&&S.bd){S.bd.msg=e.target.value;S.bd.edited=true;save()}if(id==='bnum')BNUM=e.target.value});
-app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){const v=e.target.value;if(v&&v<tday()&&v!==S.date){e.target.value=S.date||'';return toast('Pick today or a later date')}S.date=v;S.ph=null;save()}if(id==='tm'){S.time=e.target.value;save()}if(id==='rp'){const v=e.target.value;if(v&&v<tday()){e.target.value=S.report||'';return toast('Pick today or a later date')}S.report=v;save()}});
+app.addEventListener('change',e=>{const id=e.target.id;if(id==='dt'){const v=e.target.value;if(v&&v<tday()&&v!==S.date){e.target.value=S.date||'';return toast('Pick today or a later date')}S.date=v;S.ph=null;save();if(v)ev('date_set',{test:S.test,days:Math.round((new Date(v)-new Date(tday()))/864e5)})}if(id==='tm'){S.time=e.target.value;save()}if(id==='rp'){const v=e.target.value;if(v&&v<tday()){e.target.value=S.report||'';return toast('Pick today or a later date')}S.report=v;save()}});
 if(!V[S.scr])S.scr='welcome';
 if(!S.user&&S.scr!=='welcome')S.scr='welcome';
 if(/[?&]demo=1/.test(location.search)&&!(S&&S.uid)){startDemo();history.replaceState(null,'',location.pathname)}
 render(true);
-window.APP={signedIn(name,remote,uid){if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;tidy();S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
+try{const f0=+localStorage.getItem('askahead-first')||0;if(!f0)localStorage.setItem('askahead-first',Date.now());ev('app_open',{src:SRC.now,first_src:SRC.first,standalone:!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone),signed_in:!!S.user,day:f0?Math.floor((Date.now()-f0)/864e5):0,mobile:matchMedia('(max-width: 900px)').matches})}catch(e){}
+window.APP={signedIn(name,remote,uid){if(!S.user||S.scr==='welcome')ev('signed_in',{method:'google',new_user:!(remote&&remote.user)});if(remote&&remote.user){S=Object.assign(fresh(),remote)}else if(!S.user||S.scr==='welcome'||(S.uid&&S.uid!==uid)||(!S.uid&&uid)){S=Object.assign(fresh(),{scr:'choose'})}S.uid=uid;tidy();S.user=name;if(S.scr==='welcome')S.scr=S.test?'home':'choose';stopPop();render(true);save();toast('Signed in as '+name)},
  signedOut(){if(REAL&&!S.demo){try{localStorage.removeItem(KEY)}catch(e){}if(S.user){S=fresh();go('welcome')}}}};
 window.addEventListener('p3-ready',()=>{if(S.scr==='pop')startPop()});
 }</script>

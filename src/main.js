@@ -40,8 +40,22 @@ if (AUTH.enabled) {
     window.APP?.signedIn(name, data?.state || null, uid);
   }
 
+  // Product events → public.events (insert-only for the app; nobody can read raw rows through the API).
+  // Sent in small batches with keepalive so the last ones survive closing the tab.
+  const evBuf = []; let evT = null, evOff = false, token = null;
+  sb.auth.onAuthStateChange((_e, session) => { token = session?.access_token || null; });
+  function sendEv() {
+    clearTimeout(evT); if (evOff || !evBuf.length) return;
+    const rows = evBuf.splice(0, 40).map(e => ({ anon_id: e.anon_id, session_id: e.session_id, name: e.name, props: e.props || {} }));
+    fetch(url + '/rest/v1/events', { method: 'POST', keepalive: true, headers: { apikey: key, Authorization: 'Bearer ' + (token || key), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(rows) })
+      .then(r => { if (r.status === 404) evOff = true; else if (!r.ok) r.text().then(t => console.warn('events', r.status, t)); })
+      .catch(() => {});
+  }
+  AUTH.track = e => { if (evOff) return; evBuf.push(e); clearTimeout(evT); evT = setTimeout(sendEv, 2000); if (evBuf.length >= 20) sendEv(); };
+  (window.EVQ || []).splice(0).forEach(AUTH.track);
+
   sb.auth.getSession().then(({ data }) => onSession(data.session));
   sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => onSession(session), 0); });
-  addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('pagehide', () => { flush(); sendEv(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flush(); sendEv(); } });
 }
