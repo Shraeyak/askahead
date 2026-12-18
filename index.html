@@ -4,8 +4,8 @@
 <meta name="claude:search" content="A clickable phone prototype of AskAhead, a comfort companion that prepares women for gynae tests like an internal ultrasound, Pap smear, pelvic exam or mammogram. Pick a test, learn why it is done and what happens step by step, tick a prepare list, save questions for the doctor, show 'say this' cards, invite a buddy and mark the test done. Cream, lavender and night-indigo design with serif headlines, line illustrations and an animated mascot called Pebble.">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#FBF7EE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="AskAhead"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="/icons/icon-192.png">
 <style>
-@font-face{font-family:Serif;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:Serif;src:url(/fonts/instrument-serif-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:AskSerif;src:url(/fonts/instrument-serif-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:AskSerif;src:url(/fonts/instrument-serif-latin-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:Outfit;src:url(/fonts/outfit-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Outfit;src:url(/fonts/outfit-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:Outfit;src:url(/fonts/outfit-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
@@ -13,7 +13,7 @@
  --paper:#FBF7EE;--paper2:#F5EFE1;--butter:#FFEBB3;--sky:#D9E8FA;--lilac:#E7E2FF;--sage:#DCEFD2;
  --blush:#FBDCE6;--lav:#C9C3FA;--lav2:#A79CF2;--act:#3B34A8;--act-d:#29237C;--night:#1C1940;--night2:#2A2560;
  --mari:#F2B13A;--teal:#0F6B66;--teal-l:#D7EFEA;--ink:#1C1940;--mute:#6E6987;--line:#ECE4D2;
- --serif:Serif,'Instrument Serif',Georgia,serif;--sans:Outfit,system-ui,sans-serif;
+ --serif:AskSerif,'Instrument Serif',Georgia,serif;--sans:Outfit,system-ui,sans-serif;
  --ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:400 15.5px/1.5 var(--sans);overflow-x:clip;background:#F3EEE2;
@@ -184,7 +184,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
 @media (min-width:1024px) and (max-height:900px){.whero{height:300px}.wpeb{transform:scale(.8);margin-top:14px!important}.scr .h1{font-size:40px}}
 @media (max-height:720px){.whero{height:min(356px,44dvh)}.wpeb{transform:scale(.78);margin-top:18px!important}.scr .h1{font-size:clamp(34px,10vw,44px)}}
 @media (max-width:360px){.lead{font-size:15.5px}.seg button{font-size:13px}}
-.popmsg{position:absolute;left:24px;right:24px;bottom:104px;text-align:center;font:400 20px/1.3 'Serif',Georgia,serif;color:#F1EEFF;background:rgba(24,20,62,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 16px;opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none;z-index:2;text-wrap:balance}
+.popmsg{position:absolute;left:24px;right:24px;bottom:104px;text-align:center;font:400 20px/1.3 AskSerif,Georgia,serif;color:#F1EEFF;background:rgba(24,20,62,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:12px 16px;opacity:0;transform:translateY(8px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none;z-index:2;text-wrap:balance}
 .popmsg.on{opacity:1;transform:none}
 .ghostcta{background:#fff;color:var(--act);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(28,25,64,.22)}.ghostcta .arr{background:var(--lilac)}
 .sheet{position:absolute;inset:0;background:rgba(28,25,64,.42);backdrop-filter:blur(3px);display:flex;align-items:flex-end;z-index:5;animation:fade .2s}
@@ -240,7 +240,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
  .grid2.g4{grid-template-columns:repeat(4,1fr)}
  .h1{font-size:48px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}</style></head><body>
+details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}.side{display:none!important}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <radialGradient id="pgBody" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#F4F1FF"/><stop offset=".42" stop-color="#D2CBFC"/><stop offset=".72" stop-color="#B3A8F5"/><stop offset="1" stop-color="#E7B4DA"/></radialGradient>
  <radialGradient id="pgGlow"><stop offset="0" stop-color="#C9C3FA" stop-opacity=".7"/><stop offset="1" stop-color="#C9C3FA" stop-opacity="0"/></radialGradient>
@@ -457,11 +457,11 @@ const STEPLBL={'What happens':'what happens','Prepare list':'get ready','Buddy':
 function nextStep(cur){const p=readyParts();const n=p.find(x=>!x[1]&&STEPGO[x[0]]!==cur);return n?[STEPLBL[n[0]],STEPGO[n[0]]]:null}
 function nextBar(cur,ghost){if(!S.test)return'';const n=nextStep(cur);return n?`<button class="cta${ghost?' ghostcta':''}" data-go="${n[1]}">Next: ${n[0]} <span class="arr">${I('arrow',22)}</span></button>`:`<button class="cta mari" data-go="readyyay">I'm ready <span class="arr">${I('heart',22)}</span></button>`}
 const pct=()=>{const p=readyParts();return p.length?Math.round(p.filter(x=>x[1]).length/p.length*100):0};
-function nav(on){return`<div class="nav">${[['home','home','Home'],['qs','q','Questions'],['hist','hist','My tests']].map(([k,e,l])=>`<button data-go="${k}" class="${on===k?'on':''}">${I(e,22)}${l}</button>`).join('')}</div>`}
+function nav(on){return`<div class="nav">${[['home','home','Home'],['wait','leaf','Calm'],['qs','q','Questions'],['hist','hist','My tests']].map(([k,e,l])=>`<button data-go="${k}" class="${on===k?'on':''}">${I(e,22)}${l}</button>`).join('')}</div>`}
 const hb=(to,sp=true)=>S.test&&to!=='home'?`<button class="rb" data-go="home" aria-label="Home">${I('home',20)}</button>`:sp?'<span style="width:42px"></span>':'';
 const back=(to)=>`<button class="rb" data-go="${to}" aria-label="Back">${I('back',20)}</button>`;
 const rowBtn=(attr,ic,icBg,title,sub,extra='')=>`<button class="card row" ${attr} style="padding:14px 16px;${extra}"><span class="sq" style="background:${icBg}">${ic}</span><span class="grow"><b style="font-weight:600">${title}</b><div class="sm">${sub}</div></span>${I('chev',18,'color:var(--mute)')}</button>`;
-const ring=(p,s=58)=>{const r=(s-8)/2,c=2*Math.PI*r;return`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="flex:none"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="rgba(28,25,64,.08)" stroke-width="5"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--act)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${s/2} ${s/2})" style="transition:stroke-dashoffset .6s var(--ease)"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" style="font:400 18px var(--serif);fill:var(--ink)">${p}%</text></svg>`};
+const ring=(p,s=58)=>{const r=(s-8)/2,c=2*Math.PI*r;return`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="flex:none"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="rgba(28,25,64,.08)" stroke-width="5"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--act)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${s/2} ${s/2})" style="transition:stroke-dashoffset .6s var(--ease)"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" style="font:600 13px var(--sans);fill:var(--ink)">${p}%</text></svg>`};
 const dots=(n,on)=>`<div class="row" style="gap:6px">${Array.from({length:n},(_,i)=>`<i style="height:6px;border-radius:3px;width:${i===on?22:6}px;background:${i===on?'var(--act)':'rgba(28,25,64,.18)'};display:block;transition:width .3s"></i>`).join('')}</div>`;
 const nextBtn=(attr,label='Next')=>`<button class="cta" ${attr} style="width:auto;padding:8px;min-height:auto" aria-label="${label}"><span class="arr" style="background:transparent">${I('arrow',22)}</span></button>`;
 
@@ -534,7 +534,7 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
  return`<div class="scr pad-nav">
  <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div>${S.demo?'<span class="tag" style="background:var(--butter);color:#7A5200;display:inline-block;margin-top:6px">Demo mode</span>':''}</div><div style="margin-bottom:-6px">${peb(74)}</div></div>
  ${t?`<button data-go="when" class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
-   <span class="grow"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</button>
+   <span class="grow" style="min-width:0;overflow-wrap:anywhere"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</button>
  <button data-go="choose" class="row" style="align-self:flex-end;margin-top:-8px;gap:6px;background:none;border:0;padding:6px 2px;color:var(--act);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">${I('pen',15)}Change test</button>
  <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
  ${ph==='clinic'?clinic():ph==='after'?after():before()}`
