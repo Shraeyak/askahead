@@ -101,14 +101,14 @@ function render(d){
  </div>
  <div class="sec grid two">
   <div class="card"><h2>Input metrics</h2><div class="sub">What people use on the way</div>
-   ${bars({'Listened to the steps':d.listen,'Asked someone to come':d.buddy?.ask||0,'Going on their own':d.buddy?.alone||0,'Sent the WhatsApp message':d.buddy?.sent||0},null,'people')}</div>
+   ${bars({'Listened to the steps':d.listen,'Asked someone to come':d.buddy?.ask||0,'Going on their own':d.buddy?.alone||0,'Sent the WhatsApp message':d.buddy?.sent||0,'Started as a guest':d.accounts?.guests||0,'Guests who saved with Google':d.accounts?.saved_from_guest||0},null,'people')}</div>
   <div class="card"><h2>Calm tools</h2><div class="sub">Times opened · ${d.breathe_done} full breathing minutes</div>${bars(d.calm,CN,'opens')}</div>
  </div>
  <div class="sec grid two">
   <div class="card"><h2>How did it go?</h2><div class="sub">Answer when marking a test done</div>${bars(feel,FN,'tests')}</div>
   <div class="card"><h2>Guardrails</h2><div class="sub">Should stay low</div>
    <div class="gr">Felt "Hard" after the test<b class="${pct(feel.hard||0,fT)>30?'bad':'ok'}">${pct(feel.hard||0,fT)}%</b></div>
-   <div class="gr">Opened but did not sign in<b class="${signDrop>50?'bad':'ok'}">${signDrop}%</b></div>
+   <div class="gr">Opened but did not start<b class="${signDrop>50?'bad':'ok'}">${signDrop}%</b></div>
    <div class="gr">App errors<b class="${d.js_errors>0?'bad':'ok'}">${d.js_errors}</b></div>
    <div class="gr">On a phone<b>${d.mobile_share??0}%</b></div>
    <div class="gr">Installed to home screen<b>${d.installed_pwa}</b></div>

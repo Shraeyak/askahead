@@ -40,8 +40,8 @@ with e as (
 ),
 u as (select count(distinct anon_id) n from e where name = 'app_open'),
 step as (
-  select s.ord, s.label, s.ev, (select count(distinct anon_id) from e where e.name = s.ev) n
-  from (values (1, 'Opened the app', 'app_open'), (2, 'Signed in', 'signed_in'), (3, 'Picked a test', 'test_picked'),
+  select s.ord, s.label, s.ev, (select count(distinct anon_id) from e where e.name = s.ev or (s.ev = 'started' and e.name = 'signed_in')) n
+  from (values (1, 'Opened the app', 'app_open'), (2, 'Started (guest or Google)', 'started'), (3, 'Picked a test', 'test_picked'),
                (4, 'Read every step', 'what_completed'), (5, 'Reached the ready screen', 'ready_reached'), (6, 'Marked test done', 'test_done')) s(ord, label, ev)
 ),
 first_pick as (select anon_id, min(created_at) t from e where name = 'test_picked' group by anon_id),
@@ -76,6 +76,10 @@ select jsonb_build_object(
       'alone', (select count(distinct anon_id) from e where name = 'buddy_choice' and props->>'choice' = 'alone'),
       'sent', (select count(distinct anon_id) from e where name = 'buddy_sent'))),
   'questions', (select count(*) from e where name = 'question_added'),
+  'accounts', (select jsonb_build_object(
+      'guests', (select count(distinct anon_id) from e where name = 'started' and props->>'method' = 'guest'),
+      'saved_from_guest', (select count(distinct anon_id) from e where name = 'signed_in' and props->>'from_guest' = 'true'),
+      'google_first', (select count(distinct anon_id) from e where name = 'started' and props->>'method' = 'google'))),
   'installed_pwa', (select count(distinct anon_id) from e where name = 'app_open' and props->>'standalone' = 'true'),
   'mobile_share', (select round(100.0 * count(distinct anon_id) filter (where props->>'mobile' = 'true') / nullif(count(distinct anon_id), 0)) from e where name = 'app_open'),
   'js_errors', (select count(*) from e where name = 'js_error'),
