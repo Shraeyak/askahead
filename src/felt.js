@@ -16,13 +16,13 @@ export function createFeltPebble(canvas, opts = {}) {
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, .95, 7.4); cam.lookAt(0, .32, 0);
-  const sun = new THREE.DirectionalLight('#FFF6EA', 2.2); sun.position.set(-2.5, 4.5, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 8; sun.shadow.bias = -.0005;
+  const sun = new THREE.DirectionalLight('#FFF6EA', 2.2); sun.position.set(-2.5, 4.5, 3); sun.castShadow = false; // no hard cast shadow; only the soft contact shadow below
   Object.assign(sun.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -2, near: .5, far: 12 }); scene.add(sun);
   scene.add(new THREE.HemisphereLight('#F2EEFF', '#C9B98F', .5));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: .2 })); ground.rotation.x = -Math.PI / 2; ground.position.y = BASE; ground.receiveShadow = true; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: .2 })); ground.rotation.x = -Math.PI / 2; ground.position.y = BASE; ground.receiveShadow = true; // ground cast shadow removed: it read as an odd grey wedge (user feedback 18 Dec)
   const cc = document.createElement('canvas'); cc.width = cc.height = 128; const cx = cc.getContext('2d'); const gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(30,22,60,.55)'); gr.addColorStop(.5, 'rgba(30,22,60,.18)'); gr.addColorStop(1, 'rgba(30,22,60,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
-  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false }));
+  gr.addColorStop(0, 'rgba(40,32,80,.55)'); gr.addColorStop(.35, 'rgba(40,32,80,.28)'); gr.addColorStop(.7, 'rgba(40,32,80,.08)'); gr.addColorStop(1, 'rgba(40,32,80,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2; contact.position.y = BASE + .004; scene.add(contact);
 
   // hierarchy: pivot (ground contact, rocks/turns/hops) -> squash (scales from the base) -> content (offset up)

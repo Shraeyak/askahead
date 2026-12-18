@@ -458,6 +458,7 @@ function nextStep(cur){const p=readyParts();const n=p.find(x=>!x[1]&&STEPGO[x[0]
 function nextBar(cur,ghost){if(!S.test)return'';const n=nextStep(cur);return n?`<button class="cta${ghost?' ghostcta':''}" data-go="${n[1]}">Next: ${n[0]} <span class="arr">${I('arrow',22)}</span></button>`:`<button class="cta mari" data-go="readyyay">I'm ready <span class="arr">${I('heart',22)}</span></button>`}
 const pct=()=>{const p=readyParts();return p.length?Math.round(p.filter(x=>x[1]).length/p.length*100):0};
 function nav(on){return`<div class="nav">${[['home','home','Home'],['qs','q','Questions'],['hist','hist','My tests']].map(([k,e,l])=>`<button data-go="${k}" class="${on===k?'on':''}">${I(e,22)}${l}</button>`).join('')}</div>`}
+const hb=(to,sp=true)=>S.test&&to!=='home'?`<button class="rb" data-go="home" aria-label="Home">${I('home',20)}</button>`:sp?'<span style="width:42px"></span>':'';
 const back=(to)=>`<button class="rb" data-go="${to}" aria-label="Back">${I('back',20)}</button>`;
 const rowBtn=(attr,ic,icBg,title,sub,extra='')=>`<button class="card row" ${attr} style="padding:14px 16px;${extra}"><span class="sq" style="background:${icBg}">${ic}</span><span class="grow"><b style="font-weight:600">${title}</b><div class="sm">${sub}</div></span>${I('chev',18,'color:var(--mute)')}</button>`;
 const ring=(p,s=58)=>{const r=(s-8)/2,c=2*Math.PI*r;return`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="flex:none"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="rgba(28,25,64,.08)" stroke-width="5"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--act)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 ${s/2} ${s/2})" style="transition:stroke-dashoffset .6s var(--ease)"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" style="font:400 18px var(--serif);fill:var(--ink)">${p}%</text></svg>`};
@@ -548,13 +549,13 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
  ${t?rep:''}
  </div>${nav('home')}`},
 choose:()=>`<div class="scr">
- <div class="top">${back(S.test?'home':'welcome')}${dots(2,0)}<span style="width:42px"></span></div>
+ <div class="top">${back(S.test?'home':'welcome')}${dots(2,0)}${hb(S.test?'home':'welcome')}</div>
  <h2 class="h2">Which test is <em>coming up?</em></h2>
  ${[['Common checks',0],['Often after a result',1]].map(([h,m])=>`<div class="eyebrow" style="margin:${m?'6px':'0'} 0 -4px">${h}</div><div style="display:flex;flex-direction:column;gap:10px">${Object.entries(T).filter(([k,t])=>!t.more===!m).map(([k,t])=>`<button class="card row" data-pick="${k}" style="padding:12px 16px 12px 12px;gap:14px;${S.test===k?'box-shadow:0 0 0 2px var(--act)':''}"><span class="sq" style="background:var(--paper2);width:64px;height:64px;border-radius:20px">${ILL('t-'+k,46)}</span><span class="grow"><b class="serif" style="font-size:22px;line-height:1.05;display:block">${t.name}</b><span class="sm">${t.sub} · ${t.min}</span></span>${I('chev',18,'color:var(--mute)')}</button>`).join('')}</div>`).join('')}
  <button class="ghost" data-toast="In the full app, Pebble gives a general list for any test." style="border-style:dashed">${I('plus',18)} Another test</button>
  <div class="row" style="align-items:flex-start;padding:4px 2px">${peb(46)}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">Not sure?</b> Look at the slip your doctor gave you. "TVS" or "USG TVS" means internal ultrasound.</div></div></div>`,
 why:()=>{const t=T[S.test];return`<div class="scr grain" style="background:linear-gradient(180deg,var(--sky) 0,var(--sky) 300px,var(--paper) 300px);padding-bottom:22px">
- <div class="top">${back('home')}${dots(2,1)}<span style="width:42px"></span></div>
+ <div class="top">${back('home')}${dots(2,1)}${hb('home')}</div>
  <div style="position:relative;height:250px;display:flex;align-items:center;justify-content:center;flex:none">
   <div class="halo" style="width:250px;height:250px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
   ${SPK(40,40,16)}${SPK(290,70,12,'var(--act)','tw2')}${SPK(270,200,18,'var(--mari)','tw3')}
@@ -567,7 +568,7 @@ why:()=>{const t=T[S.test];return`<div class="scr grain" style="background:linea
  <div class="grow"></div>
  <button class="cta" data-why="1">What happens <span class="arr">${I('arrow',22)}</span></button></div>`},
 when:()=>{const t=T[S.test];return`<div class="scr">
- <div class="top">${back(S.flow?'choose':'home')}<span style="width:42px"></span></div>
+ <div class="top">${back(S.flow?'choose':'home')}${hb(S.flow?'choose':'home')}</div>
  <div class="row" style="gap:14px;align-items:center"><span class="sq" style="background:var(--paper2);width:64px;height:64px;border-radius:20px">${ILL('t-'+S.test,46)}</span><div><div class="eyebrow">${t.name}</div><h2 class="h2" style="margin-top:4px">When is <em>your test?</em></h2></div></div>
  <div class="card" style="padding:16px 18px"><label class="f" for="dt">Date</label><div class="row" style="gap:8px"><input type="date" id="dt" min="${S.date&&S.date<tday()?S.date:tday()}" value="${esc(S.date)}"><input type="time" id="tm" value="${esc(S.time)}" style="max-width:118px"></div>
   <div class="row sm" style="margin-top:12px;gap:8px">${I('bell',18,'color:var(--act)')}<span class="grow">Add it to your calendar. It reminds you the evening before and 2 hours before</span></div>${calRow('test')}</div>
@@ -577,7 +578,7 @@ when:()=>{const t=T[S.test];return`<div class="scr">
  <button class="cta" data-go="what">Continue <span class="arr">${I('arrow',22)}</span></button>
  <button class="ghost" data-go="what" style="border:0;color:var(--mute);min-height:40px">I don't know the date yet</button></div>`},
 what:()=>{const t=T[S.test];const tab=S.tab||'steps';return`<div class="scr">
- <div class="top">${back(S.flow?'when':'home')}<button class="pill" data-speak="what">${I('speak',17)} <span class="lbl">Listen</span></button></div>
+ <div class="top">${back(S.flow?'when':'home')}<span class="row" style="gap:8px"><button class="pill" data-speak="what">${I('speak',17)} <span class="lbl">Listen</span></button>${hb(S.flow?'when':'home',false)}</span></div>
  <div class="eyebrow">${t.name} · ${t.min}</div>
  <h2 class="h2">What <em>happens</em></h2>
  <div class="band" style="background:var(--sky);padding:16px 18px;display:flex;flex-direction:column;gap:12px"><div><div class="eyebrow" style="color:var(--act)">Why it's done</div><div style="margin-top:6px;font-size:15.5px;line-height:1.45">${t.why}</div></div>
@@ -590,7 +591,7 @@ what:()=>{const t=T[S.test];const tab=S.tab||'steps';return`<div class="scr">
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--butter)','Something feels different already?','Bleeding, a lump, pain')}
  ${(()=>{const n=nextStep('what');return`<button class="cta" data-what="1">${n?'Next: '+n[0]:"I'm ready"} <span class="arr">${I(n?'arrow':'heart',22)}</span></button>`})()}</div>`},
 ready:()=>{const t=T[S.test];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).length;return`<div class="scr">
- <div class="top">${back(S.flow?'what':'home')}<b>Get ready</b><span style="width:42px"></span></div>
+ <div class="top">${back(S.flow?'what':'home')}<b>Get ready</b>${hb(S.flow?'what':'home')}</div>
  <h2 class="h2">Your <em>list</em></h2>
  <div class="card" style="padding:16px 18px 6px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${t.name}</span><span class="sm">${ck} of ${t.prep.length}</span></div><div class="prog" style="margin:12px 0 4px"><i style="width:${ck/t.prep.length*100}%"></i></div>
  ${t.prep.map((p,i)=>`<button class="ck ${S.checks[S.test+i]?'done':''}" data-chk="${i}"><span class="bx">${S.checks[S.test+i]?I('check',16,'stroke-width:2.4'):''}</span><span>${p}</span></button>`).join('')}</div>
@@ -615,7 +616,7 @@ say:()=>{const c=SAY[S.sayI];return`<div class="scr night glowbg grain" style="j
  <div style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:center;gap:6px">${SAY.map((_,i)=>`<button data-sayi="${i}" aria-label="Card ${i+1}" style="border:0;cursor:pointer;height:6px;border-radius:3px;padding:0;width:${i===S.sayI?24:6}px;background:${i===S.sayI?'var(--mari)':'rgba(255,255,255,.3)'};transition:width .3s"></button>`).join('')}</div>
  <button class="cta mari" data-speak="say"><span class="lbl">Read it aloud</span> <span class="arr">${I('speak',22)}</span></button>${S.sayI<SAY.length-1||!S.test?`<button class="ghost" data-next="1">Next card ${I('chev',18)}</button>`:`<button class="ghost" data-go="home">Done ${I('check',18)}</button>`}</div></div>`},
 buddy:()=>{const B=S.bd||(S.bd={name:S.buddy?S.buddy.name:'',rel:S.buddy?S.buddy.rel:'',kind:'ask',show:false,msg:null});if(B.msg==null)B.msg=bmsg();const sent=S.buddy&&S.buddy.sentAt;return`<div class="scr">
- <div class="top">${back(S.flow?'ready':'home')}<b>Bring someone along</b><span style="width:42px"></span></div>
+ <div class="top">${back(S.flow?'ready':'home')}<b>Bring someone along</b>${hb(S.flow?'ready':'home')}</div>
  ${sent?`<div class="band grain" style="background:var(--blush);display:flex;gap:14px;align-items:center;padding:16px 18px">${peb(60)}<div class="grow"><div class="eyebrow" style="color:#9A3D63">${S.buddy.ok?'Coming with you':'Message sent'}</div><div class="h3" style="margin-top:6px">${S.buddy.ok?esc(S.buddy.name)+' said <em>yes</em>':'Asked '+esc(S.buddy.name)}</div><div class="sm" style="color:#5A3A4A">${S.buddy.ok?"Send them the day-of tips when it's close.":'Tap below once they reply.'}</div></div></div>
   ${S.buddy.ok?'':`<button class="ghost" data-bok="1" style="background:#fff">${I('check',18)} ${esc(S.buddy.name)} said yes</button>`}`:
  S.alone?`<div class="band grain" style="background:var(--lilac);display:flex;gap:14px;align-items:center;padding:16px 18px">${peb(60)}<div class="grow"><div class="eyebrow" style="color:var(--act)">Going on your own</div><div class="h3" style="margin-top:4px">That's okay.</div><div class="sm">I'll be with you, step by step.</div></div></div>
@@ -636,7 +637,7 @@ buddy:()=>{const B=S.bd||(S.bd={name:S.buddy?S.buddy.name:'',rel:S.buddy?S.buddy
 path:()=>{const p=readyParts();const n=p.filter(x=>x[1]).length;const ni=p.findIndex(x=>!x[1]);const go={'Why':'why','What happens':'what','Prepare list':'ready','Questions':'qs','Buddy':'buddy','Say this':'say'};
  const xs=[70,190,280,190,70,175],Y=i=>86+i*84;const pts=xs.map((x,i)=>[x,Y(i)]);let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a} ${(b+e)/2} ${c} ${(b+e)/2} ${c} ${e}`}
  return`<div class="scr">
- <div class="top">${back('home')}<b>Path to ready</b><span style="width:42px"></span></div>
+ <div class="top">${back('home')}<b>Path to ready</b>${hb('home')}</div>
  <div class="row"><div class="grow"><div class="eyebrow">${T[S.test].name}</div><h2 class="h2" style="margin-top:6px">${n===p.length?'You made it.':`<em>${n} of ${p.length}</em> done`}</h2></div>${ring(pct(),64)}</div>
  <div class="path">
   <svg class="trail" width="330" height="580" viewBox="0 0 330 580" fill="none"><path d="${d}" stroke="rgba(59,52,168,.22)" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/></svg>
@@ -662,7 +663,7 @@ after:()=>`<div class="scr grain" style="padding:0;gap:0">
  <div class="card" style="padding:16px 18px"><label class="f" for="rp">When will you get the report?</label><input type="date" id="rp" min="${tday()}" value="${esc(S.report)}"><div class="sm" style="margin-top:8px">Add it to your calendar so you don't miss it${S.buddy?`. You can update ${esc(S.buddy.name)} in one tap`:''}.</div>${calRow('report')}</div>
  <div class="grow"></div><button class="cta" data-finish="1">Save to my tests <span class="arr">${I('check',22)}</span></button></div></div>`,
 report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const Q=['Is my result normal?','Do I need any other test?','What should I do next?','When is my next '+t.name.toLowerCase()+'?'];return`<div class="scr">
- <div class="top">${back('hist')}<b>Report day</b><span style="width:42px"></span></div>
+ <div class="top">${back('hist')}<b>Report day</b>${hb('hist')}</div>
  <div class="row" style="align-items:flex-end;gap:10px">${peb(70)}<div class="card" style="border-radius:22px 22px 22px 6px;padding:13px 15px;font-size:15px">I can't read reports, but I can help you ask the right things.</div></div>
  <div><div class="eyebrow">${t.name}${h.r?' · '+fmt(h.r):''}</div><h2 class="h2" style="margin-top:6px">Ask your <em>doctor</em></h2></div>
  <div class="card" style="padding:2px 16px">${Q.map(q=>`<div class="lrow" style="cursor:default"><span class="grow">${q}</span>${S.qs.includes(q)?`<span class="sm row" style="gap:4px;color:var(--teal)">${I('check',16)}Saved</span>`:`<button class="pill" data-addq2="${esc(q)}">${I('plus',14)} Save</button>`}</div>`).join('')}</div>
@@ -674,13 +675,13 @@ report:()=>{const h=S.history[S.rIdx];if(!h)return V.hist();const t=T[h.t];const
  <button class="cta">Save <span class="arr">${I('check',22)}</span></button></form>
  ${rowBtn('data-sheet="red"',I('flag',22),'var(--butter)','Something feels different?','Bleeding, pain or fever')}</div>`},
 plan:()=>{const A=S.age;return`<div class="scr">
- <div class="top">${back(S.from||'hist')}<b>Screening plan</b><span style="width:42px"></span></div>
+ <div class="top">${back(S.from||'hist')}<b>Screening plan</b>${hb(S.from||'hist')}</div>
  <div class="row" style="align-items:flex-end;gap:10px">${peb(64)}<div class="card" style="border-radius:22px 22px 22px 6px;padding:13px 15px;font-size:15px">Tell me your age group. I'll show which checks are due, and remind you when it's time.</div></div>
  <div><div class="eyebrow" style="margin-bottom:10px">Your age</div><div class="seg">${AGES.map(([v,l])=>`<button data-age="${v}" class="${A===v?'on':''}">${l}</button>`).join('')}</div></div>
  ${A?PLAN.map(planCard).join('')+`<button class="card row" data-toast="Lifelong reminders come with AskAhead Plus" style="padding:14px 16px"><span class="sq" style="background:var(--butter)">${I('bell',22)}</span><span class="grow"><b style="font-weight:600">Remind me a month before</b><div class="sm">For every check on my plan</div></span><span class="tag" style="background:var(--ink);color:#fff">Plus</span></button>`:`<div class="band grain" style="background:var(--butter);padding:18px;display:flex;gap:12px;align-items:center">${I('cal',26,'color:#7A5200;flex:none')}<div class="sm" style="color:#5A4300">Most women only hear about these checks when something feels wrong. A plan means you go early, calmly.</div></div>`}
  <div class="sm row" style="gap:6px;align-items:flex-start">${I('info',15,'flex:none;margin-top:2px')} Commonly advised for women in India. Your doctor may suggest a different plan.</div></div>`},
 words:()=>{const g=S.wg||'all',q=(S.wqv||'').toLowerCase().trim();const list=WORDS.filter(w=>g==='all'||w[0]===g);const vis=w=>!q||(w[1]+' '+w[2]).toLowerCase().includes(q);return`<div class="scr">
- <div class="top">${back(S.from||'hist')}<b>Words in my report</b><span style="width:42px"></span></div>
+ <div class="top">${back(S.from||'hist')}<b>Words in my report</b>${hb(S.from||'hist')}</div>
  <div class="row" style="align-items:flex-end;gap:10px">${peb(64)}<div class="card" style="border-radius:22px 22px 22px 6px;padding:13px 15px;font-size:15px">Find a word from your report. I'll tell you what it usually means. Your doctor tells you what it means for you.</div></div>
  <input type="text" id="wq" value="${esc(S.wqv||'')}" placeholder="Search, e.g. NILM or fibroid" autocomplete="off">
  <div class="seg">${[['all','All'],['pap','Pap'],['mammo','Breast'],['us','Scan']].map(([k,l])=>`<button data-wg="${k}" class="${g===k?'on':''}">${l}</button>`).join('')}</div>
