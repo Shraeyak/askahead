@@ -58,11 +58,12 @@ export function createFeltPebble(canvas, opts = {}) {
   };
   let ptr = null, lastRock = 0;
   const api = {};
-  api.lookAt = (nx, ny) => { ptr = nx == null ? null : { x: nx, y: ny }; };
+  api.lookAt = (nx, ny) => { if (S.calm) return; ptr = nx == null ? null : { x: nx, y: ny }; };
+  api.calm = on => { S.calm = !!on; if (on) { ptr = null; S.gx.t = 0; S.gy.t = 0; S.yaw.t = 0; S.pitch.t = 0; S.rock.t = 0; S.queue.length = 0; } };
   api.eyes = v => { S.eyeHold = v; };
   api.puff = v => { S.sq.t = v * .07; };
-  api.poke = (side = 0) => { S.sq.v -= 3.2; S.rock.v += side * 1.6; S.leaf.v += (Math.random() - .5) * 6; S.happy = .9; };
-  api.play = m => {
+  api.poke = (side = 0) => { if (S.calm) return; S.sq.v -= 3.2; S.rock.v += side * 1.6; S.leaf.v += (Math.random() - .5) * 6; S.happy = .9; };
+  api.play = m => { if (S.calm && m !== 'cheer') return;
     if (m === 'hop') S.queue.push({ at: 0, f: () => { S.sq.t = -.13; } }, { at: .13, f: () => { S.sq.t = 0; S.vy = 3.1; S.air = true; S.sq.v += 2.6; } });
     if (m === 'cheer') { api.play('hop'); S.queue.push({ at: .95, f: () => { S.sq.t = -.1; } }, { at: 1.07, f: () => { S.sq.t = 0; S.vy = 2.6; S.air = true; S.sq.v += 2; } }); S.happy = 1.6; }
     if (m === 'rock') { S.rock.v += 1.5; }
@@ -95,7 +96,7 @@ export function createFeltPebble(canvas, opts = {}) {
     if (S.air) S.leaf.t = -.12 * Math.sign(S.vy); else S.leaf.t = 0;
     if (S.waveT > 0) { S.waveT -= dt; S.leaf.x = Math.sin((1.4 - S.waveT) * Math.PI * 4.2) * .32 * Math.min(1, S.waveT * 2); S.leaf.v = 0; }
     // tiny idle weight shifts
-    if (clock - lastRock > 2.6 + Math.random() * 3) { lastRock = clock; S.rock.v += (Math.random() - .5) * .35; }
+    if (!S.calm && clock - lastRock > 2.6 + Math.random() * 3) { lastRock = clock; S.rock.v += (Math.random() - .5) * .35; }
     [S.sq, S.shx, S.shz, S.rock, S.pitch, S.yaw, S.gx, S.gy, S.leaf].forEach(s => { if (!(s === S.leaf && S.waveT > 0)) s.step(dt); });
     // blink
     S.blinkT -= dt; if (S.blinkT < 0) { S.blink = Math.max(.08, 1 - (-S.blinkT) / .06); if (S.blinkT < -.14) { S.blinkT = 2.5 + Math.random() * 3.5; S.blink = 1; } else if (S.blinkT < -.07) S.blink = Math.min(1, .08 + (-S.blinkT - .07) / .07); }
