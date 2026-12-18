@@ -240,7 +240,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
  .grid2.g4{grid-template-columns:repeat(4,1fr)}
  .h1{font-size:48px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}.side{display:none!important}.step.cur>div:last-child{background:#fff;border-radius:16px;padding:10px 12px 12px!important;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}.h1 em,.h2 em{font-style:normal;color:inherit}.h1.keep em{font-style:italic;color:var(--act)}.night .h1.keep em{color:var(--mari)}.cta .arr{background:none!important;width:auto;height:auto}.h1:not(.keep) em,.h2:not(.keep) em{color:inherit!important;font-style:normal!important}</style></head><body>
+details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}.side{display:none!important}.step.cur>div:last-child{background:#fff;border-radius:16px;padding:10px 12px 12px!important;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}.h1 em,.h2 em{font-style:normal;color:inherit}.h1.keep em{font-style:italic;color:var(--act)}.night .h1.keep em{color:var(--mari)}.cta .arr{background:none!important;width:auto;height:auto}.h1:not(.keep) em,.h2:not(.keep) em{color:inherit!important;font-style:normal!important}.bre.stop i{animation-play-state:paused}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <radialGradient id="pgBody" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#F4F1FF"/><stop offset=".42" stop-color="#D2CBFC"/><stop offset=".72" stop-color="#B3A8F5"/><stop offset="1" stop-color="#E7B4DA"/></radialGradient>
  <radialGradient id="pgGlow"><stop offset="0" stop-color="#C9C3FA" stop-opacity=".7"/><stop offset="1" stop-color="#C9C3FA" stop-opacity="0"/></radialGradient>
@@ -718,10 +718,14 @@ hist:()=>{const done=S.history.filter(h=>h.s==='Done').length;const n=S.history.
  ${n?`<div class="row" style="align-items:flex-start;gap:10px">${peb(42)}<div class="sm" style="color:#3B3760"><b style="color:var(--ink);font-weight:600">Coming up:</b> your next ${T[n.t].name.toLowerCase()} is due ${fmt(n.next)}. I'll remind you a month before.</div></div>`:''}
  ${S.demo?`<button class="ghost" data-exitdemo="1">Exit demo</button>`:REAL?`<button class="ghost" data-signout="1">Sign out</button>`:`<button class="ghost" data-reset="1">Reset the demo</button>`}</div>${nav('hist')}`}
 };
+let BRT=null;function brTimer(){clearInterval(BRT);const t0=performance.now();const tick=()=>{const L=document.getElementById('brl');if(!L){clearInterval(BRT);return}const t=(performance.now()-t0)/1000,N=document.getElementById('brn'),T2=document.getElementById('brt'),P=document.getElementById('brp');
+ if(t>=60){clearInterval(BRT);SFX.breathStop();L.textContent='Done';N.textContent='';T2.textContent='1 calm minute';P.style.width='100%';document.getElementById('bre')?.classList.add('stop');return}
+ const k=t%10,inn=k<4;L.textContent=inn?'Breathe in':'Breathe out';N.textContent=Math.ceil(inn?4-k:10-k);const r=Math.ceil(60-t);T2.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' left';P.style.width=(t/60*100)+'%'};tick();BRT=setInterval(tick,200)}
 const sheets={breath:()=>`<div class="sheet" data-close="1"><div style="align-items:center;text-align:center"><div class="grab"></div>
  <div class="eyebrow" style="color:var(--act)">Breathe with Pebble</div><div class="sm" style="margin-top:-8px">${S.snd!==false?'Soft bells guide your breath':'Sound is off'}</div>
- <div class="bre"><i></i><i></i><span class="bi">Breathe in</span><span class="bo">Breathe out, slowly</span></div>
- <div class="sm" style="max-width:310px;color:#3B3760">Long, slow out-breaths help your tummy and pelvic muscles relax, which can make the test easier. Try it while you wait, and during the test.</div>
+ <div class="bre" id="bre"><i></i><i></i><span style="display:flex;flex-direction:column;align-items:center;gap:2px"><span id="brl" style="font:400 26px var(--serif)">Breathe in</span><b id="brn" style="font:600 34px var(--sans);color:var(--act)">4</b></span></div>
+ <div class="row" style="gap:8px;align-items:center;justify-content:center"><div style="width:180px;height:6px;border-radius:6px;background:rgba(28,25,64,.08);overflow:hidden"><i id="brp" style="display:block;height:100%;width:0;background:var(--act);border-radius:6px;transition:width .25s linear"></i></div><span class="sm" id="brt" style="min-width:64px;text-align:left">1:00 left</span></div>
+ <div class="sm" style="color:#3B3760">In for 4, out for 6. Six slow breaths.</div>
  <button class="cta" data-close="1" style="align-self:stretch">I feel calmer <span class="arr">${I('check',22)}</span></button></div></div>`,doc:()=>`<div class="sheet" data-close="1"><div><div class="grab"></div><div class="row" style="justify-content:space-between"><div><div class="eyebrow">For your doctor</div><h2 class="h2" style="margin-top:6px">My test <em>summary</em></h2></div>${peb(56)}</div>
  <div class="card" style="padding:2px 16px">${Object.keys(T).map(k=>{const l=S.history.filter(h=>h.t===k).sort((a,b)=>b.d.localeCompare(a.d))[0];return`<div class="lrow" style="cursor:default"><span class="sq" style="background:${T[k].bg};width:40px;height:40px;border-radius:13px">${ILL('t-'+k,28)}</span><span class="grow"><b style="font-weight:600">${T[k].name}</b><div class="sm">${l?'Last '+fmt(l.d)+(l.note?' · '+esc(l.note):''):'No record yet'}${l&&l.next?' · next '+fmt(l.next):''}</div></span></div>`}).join('')}</div>
  <button class="cta" data-close="1">Done <span class="arr">${I('check',22)}</span></button></div></div>`,
@@ -823,8 +827,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.next){stopSpeak();S.sayI=(S.sayI+1)%SAY.length;return render()}
  if(d.lang){stopSpeak();S.lang=d.lang;return render()}
  if(d.speak){if(d.speak==='say'){const c=SAY[S.sayI];speak(S.lang==='hi'?c[1]:c[0],S.lang==='hi'?'hi-IN':'en-IN','say')}else{const t=T[S.test];speak(t.steps.map(s=>s[0]+'. '+s[1]).join(' '),'en-IN','what')}return}
- if(d.sheet){app.insertAdjacentHTML('beforeend',sheets[d.sheet]());if(d.sheet==='breath')SFX.breathStart();return}
- if(d.close){if(b.classList.contains('sheet')&&e.target!==b)return;SFX.breathStop();app.querySelector('.sheet')?.remove();return}
+ if(d.sheet){app.insertAdjacentHTML('beforeend',sheets[d.sheet]());if(d.sheet==='breath'){SFX.breathStart();brTimer()}return}
+ if(d.close){if(b.classList.contains('sheet')&&e.target!==b)return;SFX.breathStop();clearInterval(BRT);app.querySelector('.sheet')?.remove();return}
  if(d.rel){document.getElementById('bn').value=d.rel;app.querySelectorAll('[data-rel]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(d.bok){S.buddy.ok=true;S.bd.kind='tips';S.bd.msg=null;render();confetti();return}
  if(d.brel){S.bd.rel=d.brel;if(!S.bd.name||['Mom','Partner','Sister','Friend'].includes(S.bd.name))S.bd.name=d.brel;if(!S.bd.edited)S.bd.msg=null;return render()}
