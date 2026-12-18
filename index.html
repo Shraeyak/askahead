@@ -240,7 +240,7 @@ label.f{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
  .grid2.g4{grid-template-columns:repeat(4,1fr)}
  .h1{font-size:48px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}.side{display:none!important}</style></head><body>
+details.more summary::-webkit-details-marker{display:none}details.more[open] summary .i:last-child{transform:rotate(90deg)}.side{display:none!important}.step.cur>div:last-child{background:#fff;border-radius:16px;padding:10px 12px 12px!important;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}</style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <radialGradient id="pgBody" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#F4F1FF"/><stop offset=".42" stop-color="#D2CBFC"/><stop offset=".72" stop-color="#B3A8F5"/><stop offset="1" stop-color="#E7B4DA"/></radialGradient>
  <radialGradient id="pgGlow"><stop offset="0" stop-color="#C9C3FA" stop-opacity=".7"/><stop offset="1" stop-color="#C9C3FA" stop-opacity="0"/></radialGradient>
@@ -511,33 +511,32 @@ home:()=>{const t=T[S.test];const dl=daysTo(S.date);
  const PT={'What happens':'Understand your test','Prepare list':'Get ready','Buddy':'Someone to come'};
  const before=()=>{const p=readyParts(),ni=p.findIndex(x=>!x[1]),n=p.filter(x=>x[1]).length;return`
   <div class="card" style="padding:14px 14px 8px">
-   <div class="row" style="justify-content:space-between;padding:0 4px 6px"><span class="eyebrow" style="color:var(--act)">Before you go</span><span class="sm">${n} of ${p.length} done</span></div>
+   <div class="row" style="justify-content:space-between;padding:0 4px 6px"><span class="eyebrow" style="color:var(--act)">Your steps</span><span class="sm">${n} of ${p.length} done</span></div>
    ${p.map(([l,ok,sub],i)=>`<button class="stp ${ok?'ok':i===ni?'nx':''}" data-go="${STEPGO[l]}"><span class="num">${ok?I('check',16,'stroke-width:2.4'):i+1}</span><span class="grow"><b>${PT[l]}</b><span class="sm">${sub}</span></span>${i===ni?'<span class="tag" style="background:var(--act);color:#fff">Next</span>':I('chev',16,'color:var(--mute)')}</button>`).join('')}
   </div>
-  ${ni>-1?`<button class="cta" data-go="${STEPGO[p[ni][0]]}">Next: ${STEPLBL[p[ni][0]]} <span class="arr">${I('arrow',22)}</span></button>`:`<div class="band" style="background:var(--butter);padding:16px 18px;display:flex;gap:12px;align-items:center">${I('heart',24,'color:#7A5200;flex:none')}<div class="sm" style="color:#5A4300"><b style="color:var(--ink);font-weight:600">You're ready.</b> On the day, tap <b style="font-weight:600">At the clinic</b> above.</div></div>`}
   ${S.buddy?rowBtn('data-bnudge="1"',I('chat',22),'var(--blush)',S.buddy.ok?'Send '+esc(S.buddy.name)+' the day-of tips':'Remind '+esc(S.buddy.name),'Opens WhatsApp with the message ready'):''}`};
+
+ const hero=()=>{const p=readyParts(),ni=p.findIndex(x=>!x[1]);let msg,btn;
+  if(ph==='clinic'){msg="Today's the day. Waiting to go in? Let's pass the time calmly.";btn=`<button class="cta mari" data-go="pop">Play a quick game <span class="arr">${I('spark',22)}</span></button>`}
+  else if(ph==='after'){msg="You did it. Mark it done and I'll keep it safe for report day.";btn=`<button class="cta" data-go="after">Mark test done <span class="arr">${I('check',22)}</span></button>`}
+  else if(ni>-1){const L={'What happens':["Let's see what happens in your "+t.name.toLowerCase().replace('tvs','TVS')+", step by step.",'See what happens'],'Prepare list':["Now a short list, so you have everything ready.",'Get ready'],'Buddy':["Want someone by your side? It's optional.",'Someone to come']}[p[ni][0]];msg=L[0];btn=`<button class="cta" data-go="${STEPGO[p[ni][0]]}">${L[1]} <span class="arr">${I('arrow',22)}</span></button>`}
+  else{msg="You're ready. On the day, I'll have a calm game waiting for you.";btn=`<button class="cta mari" data-go="what">Read the steps again <span class="arr">${I('route',22)}</span></button>`}
+  return`<div class="band grain" style="background:var(--lilac);padding:18px;display:flex;flex-direction:column;gap:14px">
+   <div class="row" style="align-items:flex-end;gap:10px">${peb(78)}<div class="card" style="border-radius:22px 22px 22px 6px;padding:13px 15px;font-size:15.5px;line-height:1.4;box-shadow:none">${msg}</div></div>
+   <div class="row" style="gap:10px;align-items:center"><button data-go="when" class="row" style="flex:1;min-width:0;gap:10px;background:rgba(255,255,255,.6);border:0;border-radius:16px;padding:8px 10px;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer"><span class="sq" style="background:#fff;width:40px;height:40px;border-radius:12px">${ILL('t-'+S.test,28)}</span><span style="min-width:0"><b style="font-weight:600;display:block">${t.name}</b><span class="sm">${S.date?fmt(S.date)+(dl>0?' · in '+dl+' day'+(dl>1?'s':''):dl===0?' · today':''):'Set the date'}</span></span></button><button data-go="choose" style="background:none;border:0;color:var(--act);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:8px 4px">Change</button></div>
+   ${btn}</div>`};
  const clinic=()=>`
-  <div class="band night grain" style="background:var(--night);display:flex;flex-direction:column;gap:14px;padding:20px">
-   <div class="row" style="gap:12px;align-items:center">${peb(56)}<div><div class="eyebrow" style="color:var(--mari)">Waiting to go in?</div><div class="h2" style="font-size:28px;margin-top:4px">Pass the time <em>calmly</em></div></div></div>
-   <button class="cta mari" data-go="pop">Play a quick game <span class="arr">${I('spark',22)}</span></button>
-   <div class="row" style="gap:10px"><button class="wcard row" data-sheet="breath" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:#C9C3FA;color:var(--night);width:38px;height:38px;border-radius:12px">${I('leaf',19)}</span><b style="font-weight:600;font-size:15px">Breathe</b></button><button class="wcard row" data-go="g54" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:#FFEBB3;color:var(--night);width:38px;height:38px;border-radius:12px">${I('smile',19)}</span><b style="font-weight:600;font-size:15px">Find five</b></button></div>
-  </div>
+  <div class="row" style="gap:10px"><button class="card row" data-sheet="breath" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:var(--lilac);width:38px;height:38px;border-radius:12px">${I('leaf',19)}</span><b style="font-weight:600;font-size:15px">Breathe</b></button><button class="card row" data-go="g54" style="flex:1;padding:12px;gap:10px"><span class="sq" style="background:var(--butter);width:38px;height:38px;border-radius:12px">${I('smile',19)}</span><b style="font-weight:600;font-size:15px">Find five</b></button></div>
   ${rowBtn('data-go="what"',I('route',22),'var(--sky)','What happens, step by step',t.min)}
   ${S.buddy?rowBtn('data-bnudge="1"',I('chat',22),'var(--blush)','Send '+esc(S.buddy.name)+' the day-of tips','Opens WhatsApp with the message ready'):''}`;
  const after=()=>`
-  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
-   <div class="row" style="gap:12px;align-items:center">${peb(52)}<div><div class="eyebrow" style="color:var(--act)">After the test</div><div class="h3" style="margin-top:4px">You did it. Rest a little.</div></div></div>
-   <div class="sm" style="color:#3B3760">Mark the test as done. I'll keep it in My tests and remind you on report day.</div>
-   <button class="cta" data-go="after">Mark test done <span class="arr">${I('check',22)}</span></button></div>
   ${rowBtn('data-go="words"',I('file',22),'var(--sky)','Words in my report','What NILM, fibroid or BI-RADS usually mean')}
   ${rowBtn('data-go="plan"',I('cal',22),'var(--butter)','My screening plan','When your next check is due')}`;
  return`<div class="scr pad-nav">
- <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div>${S.demo?'<span class="tag" style="background:var(--butter);color:#7A5200;display:inline-block;margin-top:6px">Demo mode</span>':''}</div><div style="margin-bottom:-6px">${peb(74)}</div></div>
- ${t?`<button data-go="when" class="card row" style="padding:12px 14px;gap:12px"><span class="sq" style="background:var(--paper2);width:50px;height:50px;border-radius:16px">${ILL('t-'+S.test,36)}</span>
-   <span class="grow" style="min-width:0;overflow-wrap:anywhere"><span class="eyebrow" style="color:var(--act)">Your test${dl!=null&&dl>=0?` · ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')}`:''}</span><span class="h3" style="display:block;margin-top:4px">${t.name}</span><span class="sm row" style="gap:5px;margin-top:2px">${I('cal',14)}${S.date?fmt(S.date)+(S.time?' · '+S.time:''):'<span style="color:var(--act);font-weight:600">Set the date</span>'}</span></span>${ring(pct())}</button>
- <button data-go="choose" class="row" style="align-self:flex-end;margin-top:-8px;gap:6px;background:none;border:0;padding:6px 2px;color:var(--act);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">${I('pen',15)}Change test</button>
- <div class="seg">${[['before','Before'],['clinic','At the clinic'],['after','After']].map(([k,l])=>`<button data-ph="${k}" class="${ph===k?'on':''}">${l}</button>`).join('')}</div>
- ${ph==='clinic'?clinic():ph==='after'?after():before()}`
+ <div class="row" style="align-items:flex-end;margin-top:22px"><div class="grow"><div class="sm" style="font-size:15px">${(h=>h>=5&&h<12?'Good morning,':h>=12&&h<17?'Good afternoon,':h>=17&&h<22?'Good evening,':'Hello,')(new Date().getHours())}</div><div class="h1" style="font-size:44px">${esc(S.user||'Riya')}</div>${S.demo?'<span class="tag" style="background:var(--butter);color:#7A5200;display:inline-block;margin-top:6px">Demo mode</span>':''}</div>${t?'':`<div style="margin-bottom:-6px">${peb(74)}</div>`}</div>
+ ${t?`${hero()}
+ ${ph==='clinic'?clinic():ph==='after'?after():before()}
+ <button data-ph="${ph==='after'?'before':'after'}" style="background:none;border:0;color:var(--mute);font-family:inherit;font-size:14px;cursor:pointer;min-height:40px">${ph==='after'?'Not done yet? Back to getting ready':'Already had the test? Mark it done'}</button>`
  :`${rep}<div class="band grain" style="background:var(--lilac);display:flex;flex-direction:column;gap:12px;padding:22px">
    <div class="eyebrow" style="color:var(--act)">${S.history.length?'Next time':'Nothing planned'}</div><div class="h2">Which test is <em>coming up?</em></div><div class="sm" style="color:#3B3760">I'll explain it before you go.</div>
    <button class="cta" data-go="choose" style="margin-top:4px">Add a test <span class="arr">${I('plus',22)}</span></button></div>
@@ -574,7 +573,7 @@ when:()=>{const t=T[S.test];return`<div class="scr">
  <div class="grow"></div>
  <button class="cta" data-go="what">Continue <span class="arr">${I('arrow',22)}</span></button>
  <button class="ghost" data-go="what" style="border:0;color:var(--mute);min-height:40px">I don't know the date yet</button></div>`},
-what:()=>{const t=T[S.test];const tab=S.tab||'steps';return`<div class="scr">
+what:()=>{const t=T[S.test];const SN=S.what?t.steps.length:Math.min(t.steps.length,S.sn||1),ALL=SN>=t.steps.length;const tab=S.tab||'steps';return`<div class="scr">
  <div class="top">${back(S.flow?'when':'home')}<span class="row" style="gap:8px"><button class="pill" data-speak="what">${I('speak',17)} <span class="lbl">Listen</span></button>${hb(S.flow?'when':'home',false)}</span></div>
  <div class="eyebrow">${t.name} · ${t.min}</div>
  <h2 class="h2">What <em>happens</em></h2>
@@ -582,11 +581,12 @@ what:()=>{const t=T[S.test];const tab=S.tab||'steps';return`<div class="scr">
   <div class="row" style="justify-content:space-between;border-top:1px solid rgba(28,25,64,.1);padding-top:10px">${t.facts.map(([ic,f],i)=>`<div style="flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">${I(ic,18,'color:var(--act)')}<span style="font-size:12.5px;line-height:1.25">${f}</span></div>`).join('')}</div></div>
  <div class="eyebrow" style="margin-bottom:-6px">Step by step</div>
  ${false?`<div class="card" style="padding:4px 18px">${t.basics.map((b,i)=>`<div class="lrow" style="cursor:default"><span class="serif" style="font-size:22px;color:var(--act);width:18px">${i+1}</span><span>${b}</span></div>`).join('')}</div><span class="right">${I('shield',16)} You can ask for a female attendant, and to stop anytime</span>`:
- true?`<div style="padding-top:4px">${t.steps.map(([h,d,r],i)=>`<div class="step"><div class="l"><span class="n">${i+1}</span>${i<t.steps.length-1?'<i></i>':''}</div><div style="padding-bottom:18px"><b>${h}</b><div class="sm">${d}</div>${r?`<span class="right">${I('shield',16)} ${r}</span>`:''}</div></div>`).join('')}</div>`:
+ true?`<div style="padding-top:4px">${t.steps.slice(0,SN).map(([h,d,r],i)=>`<div class="step${i===SN-1&&!ALL?' cur':''}"><div class="l"><span class="n">${i+1}</span>${i<SN-1?'<i></i>':''}</div><div style="padding-bottom:18px"><b>${h}</b><div class="sm">${d}</div>${r?`<span class="right">${I('shield',16)} ${r}</span>`:''}</div></div>`).join('')}${ALL?'':`<div class="row" style="align-items:center;gap:10px;padding:2px 0 4px">${peb(44)}<button class="cta" data-snext="1" style="flex:1">Next step <span class="sm" style="color:rgba(255,255,255,.75);margin-left:6px">${SN+1} of ${t.steps.length}</span><span class="arr">${I('arrow',22)}</span></button></div>`}</div>`:
  ''}
- <details class="card more" style="padding:14px 18px"><summary class="row" style="gap:8px;cursor:pointer;list-style:none;font-weight:600">${I('info',18,'color:var(--act)')}<span class="grow">More to know</span>${I('chev',16,'color:var(--mute)')}</summary>${t.detail.map(b=>`<div class="sm" style="margin-top:10px">${b}</div>`).join('')}</details>
+ ${ALL?'':'<!--'}<details class="card more" style="padding:14px 18px"><summary class="row" style="gap:8px;cursor:pointer;list-style:none;font-weight:600">${I('info',18,'color:var(--act)')}<span class="grow">More to know</span>${I('chev',16,'color:var(--mute)')}</summary>${t.detail.map(b=>`<div class="sm" style="margin-top:10px">${b}</div>`).join('')}</details>
+ <div class="sm row" style="gap:6px;color:var(--mute);font-size:13px;align-items:flex-start">${I('info',14,'flex:none;margin-top:2px')}<span>General guidance in plain words, from standard patient information. Not yet reviewed by a doctor. Your doctor's advice comes first.</span></div>
  <button class="ghost" data-sheet="red" style="border:0;min-height:36px;color:var(--mute);font-size:14px">${I('flag',16)} Something feels different already?</button>
- ${(()=>{const n=nextStep('what');return`<button class="cta" data-what="1">${n?'Next: '+n[0]:"I'm ready"} <span class="arr">${I(n?'arrow':'heart',22)}</span></button>`})()}</div>`},
+ ${ALL?'':'-->'}${(()=>{if(!ALL)return'';const n=nextStep('what');return`<button class="cta" data-what="1">${n?'Next: '+n[0]:"I'm ready"} <span class="arr">${I(n?'arrow':'heart',22)}</span></button>`})()}</div>`},
 ready:()=>{const t=T[S.test];const ck=t.prep.filter((_,i)=>S.checks[S.test+i]).length;return`<div class="scr">
  <div class="top">${back(S.flow?'what':'home')}<b>Get ready</b>${hb(S.flow?'what':'home')}</div>
  <h2 class="h2">Your <em>list</em></h2>
@@ -792,7 +792,8 @@ function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=null;setSpe
 function bestVoice(lang){try{const L=lang.slice(0,2),vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(L));if(!vs.length)return null;const sc=v=>{let n=0;const nm=v.name;if(/natural|neural|premium|enhanced|siri/i.test(nm))n+=6;if(/google/i.test(nm))n+=3;if(/samantha|karen|moira|tessa|serena|veena|isha|aria|jenny|sonia|neerja|lekha|kiyara|female/i.test(nm))n+=2;if(/en-IN|hi-IN/i.test(v.lang.replace('_','-')))n+=2;if(/compact|espeak|robot|novelty|albert|bad news|bells|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph/i.test(nm))n-=10;return n};return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function speak(txt,lang,key){try{if(speaking===key){stopSpeak();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=lang;const v=bestVoice(lang);if(v)u.voice=v;u.rate=v&&/natural|neural|premium|enhanced|siri/i.test(v.name)?.95:.88;u.pitch=1.05;u.onend=u.onerror=()=>{if(speaking===key){speaking=null;setSpeakUI()}};speaking=key;setSpeakUI();speechSynthesis.speak(u)}catch(e){speaking=null;toast('Read-aloud is not available here')}}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph],[data-demo],[data-exitdemo],[data-cal],[data-per],[data-feel],[data-moret]');if(!b)return;const d=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login],[data-pick],[data-why],[data-depth],[data-tab],[data-what],[data-chk],[data-delq],[data-edq],[data-addq],[data-sayi],[data-next],[data-lang],[data-speak],[data-sheet],[data-close],[data-rel],[data-bok],[data-bclear],[data-brel],[data-bkind],[data-bshow],[data-bnudge],[data-wa],[data-bshare],[data-finish],[data-reset],[data-signout],[data-alone],[data-snd],[data-g54],[data-age],[data-last],[data-plantest],[data-wg],[data-wsave],[data-toast],[data-rep],[data-addq2],[data-ry],[data-ph],[data-demo],[data-exitdemo],[data-cal],[data-per],[data-feel],[data-moret],[data-snext]');if(!b)return;const d=b.dataset;
+ if(d.snext){S.sn=(S.sn||1)+1;if(S.sn>=T[S.test].steps.length)S.what=true;save();render();const sc=app.querySelector('.scr');sc&&sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});return}
  if(d.moret){S.moreT=true;return render()}
  if(d.per){S.per=d.per;save();return render()}
  if(d.feel){S.feel=d.feel;save();return render()}
@@ -807,7 +808,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-login
  if(d.signout){(window.AUTH&&window.AUTH.signOut?window.AUTH.signOut():Promise.resolve()).finally(()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();go('welcome');toast('Signed out')});return}
  if(d.age){S.age=+d.age;return render()}
  if(d.last){const[k,v]=d.last.split(':');(S.last||(S.last={}))[k]=v;return render()}
- if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;bump('pick');S.flow=true;return go('when')}
+ if(d.plantest){S.test=d.plantest;S.tab='basics';S.why=false;S.what=false;S.depth=null;S.saidSeen=false;S.why=true;S.per=null;S.feel=null;S.bopen=false;S.sn=1;bump('pick');S.flow=true;return go('when')}
  if(d.wg){S.wg=d.wg;return render()}
  if(d.wsave){S.qs.push('What does "'+d.wsave+'" in my report mean for me?');render();return toast('Saved to My questions')}
  if(d.login){if(REAL){if(window.AUTH&&window.AUTH.signIn){b.innerHTML='<span class="ldr"></span>Opening Google…';window.AUTH.signIn().catch(()=>{toast('Could not open Google. Try again');render()})}else toast('One moment, loading…');return}b.innerHTML='<span class="ldr"></span>Signing you in…';setTimeout(()=>{S.user='Riya';go('choose');toast('Signed in as Riya (demo)')},700);return}
